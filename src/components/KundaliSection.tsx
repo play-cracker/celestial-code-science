@@ -16,6 +16,17 @@ interface KundaliData {
   ascendant: string;
   planets: Record<string, string>;
   houses: Record<string, string>;
+  predictions?: {
+    career: string;
+    health: string;
+    relationships: string;
+    finance: string;
+  };
+  birth_coordinates?: {
+    latitude: number;
+    longitude: number;
+    timezone: number;
+  };
 }
 
 const KundaliSection = () => {
@@ -61,7 +72,7 @@ const KundaliSection = () => {
         <div className="text-center mb-16">
           <h1 className="text-4xl md:text-5xl font-bold gradient-text mb-4">Kundali Generator</h1>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Generate your personalized birth chart and discover your cosmic blueprint
+            Generate your personalized birth chart with accurate Vedic astrology calculations
           </p>
         </div>
 
@@ -71,7 +82,7 @@ const KundaliSection = () => {
             <CardHeader>
               <CardTitle>Birth Details</CardTitle>
               <CardDescription>
-                Enter your birth information to generate your Kundali
+                Enter your birth information to generate your Kundali with precise planetary positions
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -138,7 +149,7 @@ const KundaliSection = () => {
             <CardHeader>
               <CardTitle>Your Kundali</CardTitle>
               <CardDescription>
-                {kundaliData ? 'Your personalized birth chart' : 'Fill in your details to see your Kundali'}
+                {kundaliData ? 'Your personalized Vedic birth chart analysis' : 'Fill in your details to see your Kundali'}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -157,12 +168,14 @@ const KundaliSection = () => {
 
               {kundaliData && !loading && (
                 <div className="space-y-6">
+                  {/* Header Info */}
                   <div className="text-center border-b border-cosmic-amber/30 pb-4">
                     <h3 className="text-xl font-semibold">{kundaliData.name}</h3>
                     <p className="text-cosmic-amber">{kundaliData.date} • {kundaliData.time}</p>
                     <p className="text-muted-foreground">{kundaliData.place}</p>
                   </div>
 
+                  {/* Main Signs */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="text-center p-4 bg-cosmic-amber/10 rounded-lg">
                       <h4 className="font-semibold text-cosmic-amber">Sun Sign</h4>
@@ -178,17 +191,56 @@ const KundaliSection = () => {
                     </div>
                   </div>
 
+                  {/* Planetary Positions */}
                   <div>
                     <h4 className="font-semibold text-cosmic-amber mb-3">Planetary Positions</h4>
                     <div className="grid grid-cols-2 gap-2 text-sm">
                       {Object.entries(kundaliData.planets).map(([planet, position]) => (
                         <div key={planet} className="flex justify-between border-b border-cosmic-amber/20 py-1">
-                          <span className="capitalize">{planet}:</span>
+                          <span className="capitalize font-medium">{planet}:</span>
                           <span>{position}</span>
                         </div>
                       ))}
                     </div>
                   </div>
+
+                  {/* House Positions */}
+                  <div>
+                    <h4 className="font-semibold text-cosmic-amber mb-3">House Positions</h4>
+                    <div className="space-y-1 text-sm max-h-48 overflow-y-auto">
+                      {Object.entries(kundaliData.houses).map(([house, sign]) => (
+                        <div key={house} className="flex justify-between border-b border-cosmic-amber/20 py-1">
+                          <span className="text-xs">{house}:</span>
+                          <span className="font-medium">{sign}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Predictions */}
+                  {kundaliData.predictions && (
+                    <div>
+                      <h4 className="font-semibold text-cosmic-amber mb-3">Predictions & Insights</h4>
+                      <div className="space-y-3">
+                        <div className="p-3 bg-cosmic-purple/10 rounded-lg">
+                          <h5 className="font-medium text-cosmic-purple mb-1">Career</h5>
+                          <p className="text-sm text-muted-foreground">{kundaliData.predictions.career}</p>
+                        </div>
+                        <div className="p-3 bg-cosmic-blue/10 rounded-lg">
+                          <h5 className="font-medium text-cosmic-blue mb-1">Health</h5>
+                          <p className="text-sm text-muted-foreground">{kundaliData.predictions.health}</p>
+                        </div>
+                        <div className="p-3 bg-cosmic-gold/10 rounded-lg">
+                          <h5 className="font-medium text-cosmic-gold mb-1">Relationships</h5>
+                          <p className="text-sm text-muted-foreground">{kundaliData.predictions.relationships}</p>
+                        </div>
+                        <div className="p-3 bg-green-500/10 rounded-lg">
+                          <h5 className="font-medium text-green-400 mb-1">Finance</h5>
+                          <p className="text-sm text-muted-foreground">{kundaliData.predictions.finance}</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </CardContent>
