@@ -74,8 +74,7 @@ const ServicesSection = () => {
           {services.map((service, index) => (
             <Card 
               key={service.title} 
-              className="glass hover:bg-white/20 transition-all duration-300 animate-float border-cosmic-amber/30"
-              style={{ animationDelay: `${index * 0.1}s` }}
+              className="glass hover:bg-white/20 transition-all duration-300 border-cosmic-amber/30"
             >
               <CardHeader>
                 <div className="flex items-center space-x-3 mb-3">
