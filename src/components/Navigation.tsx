@@ -19,7 +19,7 @@ const Navigation = () => {
           {/* Logo */}
           <div className="flex items-center space-x-2">
             <img 
-              src="/lovable-uploads/23688a13-af27-4cfc-b351-eaf115dbaef1.png" 
+              src="/lovable-uploads/910a8fc6-6457-47e0-8624-19484d6f9537.png" 
               alt="Celestial Code Logo" 
               className="h-8 w-auto"
             />
