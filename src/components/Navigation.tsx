@@ -20,13 +20,12 @@ const Navigation = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-3">
+          <Link to="/" className="flex items-center">
             <img 
-              src="/lovable-uploads/910a8fc6-6457-47e0-8624-19484d6f9537.png" 
+              src="/lovable-uploads/6f21c4ef-76c2-4191-824a-7a87aa300621.png" 
               alt="Celestial Code Logo" 
-              className="h-10 w-auto"
+              className="h-16 w-auto"
             />
-            <span className="text-2xl font-bold gradient-text">Celestial Code</span>
           </Link>
 
           {/* Desktop Navigation */}
