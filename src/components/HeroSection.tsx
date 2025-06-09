@@ -1,6 +1,7 @@
 
 import { Button } from '@/components/ui/button';
-import { Telescope, Star, Atom, ArrowRight, Sparkles } from 'lucide-react';
+import { Telescope, Star, Atom, ArrowRight, Sparkles, Calendar, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const HeroSection = () => {
   const scrollToServices = () => {
@@ -50,6 +51,53 @@ const HeroSection = () => {
             <div className="flex flex-col items-center space-y-2 animate-float" style={{ animationDelay: '1s' }}>
               <Atom className="h-12 w-12 text-cosmic-blue" />
               <span className="text-sm text-muted-foreground">Precise</span>
+            </div>
+          </div>
+
+          {/* Feature highlights section */}
+          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto my-12">
+            <div className="glass p-6 rounded-xl border border-cosmic-purple/30">
+              <div className="flex items-center space-x-3 mb-4">
+                <Calendar className="h-8 w-8 text-cosmic-gold" />
+                <h3 className="text-xl font-semibold gradient-text">Daily Horoscope</h3>
+              </div>
+              <p className="text-muted-foreground mb-4">
+                Get personalized daily predictions for all 12 zodiac signs. Discover what the stars have in store for your love, career, health, and finances.
+              </p>
+              <ul className="text-sm text-muted-foreground space-y-1 mb-4">
+                <li>• Love & Relationships</li>
+                <li>• Career & Finance</li>
+                <li>• Health & Wellness</li>
+                <li>• Lucky Numbers & Colors</li>
+              </ul>
+              <Link to="/horoscope">
+                <Button variant="outline" className="w-full border-cosmic-gold text-cosmic-gold hover:bg-cosmic-gold hover:text-cosmic-navy">
+                  Check Your Horoscope
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+            </div>
+
+            <div className="glass p-6 rounded-xl border border-cosmic-blue/30">
+              <div className="flex items-center space-x-3 mb-4">
+                <MapPin className="h-8 w-8 text-cosmic-purple" />
+                <h3 className="text-xl font-semibold gradient-text">Kundali Analysis</h3>
+              </div>
+              <p className="text-muted-foreground mb-4">
+                Generate your complete birth chart with detailed planetary positions and house placements based on your birth details.
+              </p>
+              <ul className="text-sm text-muted-foreground space-y-1 mb-4">
+                <li>• Sun, Moon & Rising Signs</li>
+                <li>• Planetary Positions</li>
+                <li>• 12 House Analysis</li>
+                <li>• Personalized Insights</li>
+              </ul>
+              <Link to="/kundali">
+                <Button variant="outline" className="w-full border-cosmic-purple text-cosmic-purple hover:bg-cosmic-purple hover:text-white">
+                  Generate Kundali
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
             </div>
           </div>
 
