@@ -8,6 +8,7 @@ interface Star {
   vx: number;
   vy: number;
   size: number;
+  brightness: number;
 }
 
 const AnimatedStars = () => {
@@ -21,29 +22,31 @@ const AnimatedStars = () => {
     const container = containerRef.current;
     const starCount = 50;
     const stars: Star[] = [];
-    const connectionDistance = 150;
+    const connectionDistance = 100;
 
-    // Initialize stars
+    // Initialize stars with brightness property
     for (let i = 0; i < starCount; i++) {
       stars.push({
         id: i,
         x: Math.random() * window.innerWidth,
         y: Math.random() * window.innerHeight,
-        vx: (Math.random() - 0.5) * 0.5,
-        vy: (Math.random() - 0.5) * 0.5,
-        size: Math.random() * 2 + 1,
+        vx: (Math.random() - 0.5) * 2,
+        vy: (Math.random() - 0.5) * 2,
+        size: Math.random() * 1.5 + 2,
+        brightness: Math.random() * 0.2 + 0.1,
       });
     }
 
     starsRef.current = stars;
 
-    // Create star elements
+    // Create star elements with golden color
     stars.forEach((star) => {
       const starElement = document.createElement('div');
-      starElement.className = 'absolute rounded-full bg-white opacity-80';
+      starElement.className = 'absolute rounded-full';
       starElement.style.width = `${star.size}px`;
       starElement.style.height = `${star.size}px`;
-      starElement.style.boxShadow = `0 0 ${star.size * 2}px rgba(241, 245, 249, 0.6)`;
+      starElement.style.background = `rgba(255, 215, 0, ${star.brightness})`;
+      starElement.style.boxShadow = `0 0 ${star.size * 3}px rgba(255, 215, 0, ${star.brightness * 0.8})`;
       starElement.id = `star-${star.id}`;
       container.appendChild(starElement);
     });
@@ -61,11 +64,15 @@ const AnimatedStars = () => {
         star.x += star.vx;
         star.y += star.vy;
 
-        // Wrap around screen edges
-        if (star.x < 0) star.x = window.innerWidth;
-        if (star.x > window.innerWidth) star.x = 0;
-        if (star.y < 0) star.y = window.innerHeight;
-        if (star.y > window.innerHeight) star.y = 0;
+        // Bounce off edges instead of wrapping
+        if (star.x < 0 || star.x > window.innerWidth) {
+          star.vx *= -1;
+          star.x = Math.max(0, Math.min(window.innerWidth, star.x));
+        }
+        if (star.y < 0 || star.y > window.innerHeight) {
+          star.vy *= -1;
+          star.y = Math.max(0, Math.min(window.innerHeight, star.y));
+        }
 
         // Update star element position
         const starElement = document.getElementById(`star-${star.id}`);
@@ -78,25 +85,27 @@ const AnimatedStars = () => {
         starsRef.current.forEach((otherStar) => {
           if (star.id >= otherStar.id) return;
 
-          const distance = Math.sqrt(
-            Math.pow(star.x - otherStar.x, 2) + Math.pow(star.y - otherStar.y, 2)
-          );
+          const dx = otherStar.x - star.x;
+          const dy = otherStar.y - star.y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
 
           if (distance < connectionDistance) {
-            // Create connection line
+            // Create connection line with golden color
             const line = document.createElement('div');
             line.className = 'connection-line';
             
-            const angle = Math.atan2(otherStar.y - star.y, otherStar.x - star.x);
-            const opacity = Math.max(0, 1 - distance / connectionDistance) * 0.4;
+            const angle = Math.atan2(dy, dx);
+            const opacity = Math.max(0, 1 - distance / connectionDistance) * 0.3;
             
+            line.style.position = 'absolute';
             line.style.left = `${star.x}px`;
             line.style.top = `${star.y}px`;
             line.style.width = `${distance}px`;
+            line.style.height = '1px';
             line.style.transform = `rotate(${angle}rad)`;
             line.style.transformOrigin = '0 0';
-            line.style.opacity = opacity.toString();
-            line.style.background = `linear-gradient(90deg, transparent, rgba(217, 119, 6, ${opacity}), transparent)`;
+            line.style.background = `rgba(255, 215, 0, ${opacity})`;
+            line.style.pointerEvents = 'none';
             
             container.appendChild(line);
           }

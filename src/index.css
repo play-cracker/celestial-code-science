@@ -96,19 +96,17 @@
   position: absolute;
   width: 2px;
   height: 2px;
-  background: #F1F5F9;
+  background: rgba(255, 215, 0, 0.8);
   border-radius: 50%;
-  box-shadow: 0 0 6px #F1F5F9;
+  box-shadow: 0 0 6px rgba(255, 215, 0, 0.6);
   animation: moveAcrossScreen linear infinite;
 }
 
 .connection-line {
   position: absolute;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(241, 245, 249, 0.3), transparent);
+  background: rgba(255, 215, 0, 0.3);
   pointer-events: none;
-  opacity: 0;
-  animation: fadeInOut 2s ease-in-out;
 }
 
 /* Star movement animations */
@@ -129,12 +127,6 @@
   }
 }
 
-@keyframes fadeInOut {
-  0% { opacity: 0; }
-  50% { opacity: 0.6; }
-  100% { opacity: 0; }
-}
-
 /* Static twinkling stars */
 .stars {
   position: fixed;
@@ -150,9 +142,10 @@
   position: absolute;
   width: 2px;
   height: 2px;
-  background: #F1F5F9;
+  background: rgba(255, 215, 0, 0.7);
   border-radius: 50%;
   animation: twinkle 3s ease-in-out infinite;
+  box-shadow: 0 0 4px rgba(255, 215, 0, 0.5);
 }
 
 .star:nth-child(1) { top: 20%; left: 20%; animation-delay: 0s; }
