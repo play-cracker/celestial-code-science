@@ -3,6 +3,20 @@ import { Button } from '@/components/ui/button';
 import { Telescope, Star, Atom } from 'lucide-react';
 
 const HeroSection = () => {
+  const scrollToServices = () => {
+    const servicesSection = document.getElementById('services');
+    if (servicesSection) {
+      servicesSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const scrollToAbout = () => {
+    const aboutSection = document.getElementById('about');
+    if (aboutSection) {
+      aboutSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <section id="home" className="min-h-screen flex items-center justify-center relative celestial-bg">
       {/* Animated background elements */}
@@ -44,6 +58,7 @@ const HeroSection = () => {
             <Button 
               size="lg" 
               className="bg-cosmic-purple hover:bg-cosmic-purple/80 text-white px-8 py-4 text-lg"
+              onClick={scrollToServices}
             >
               Explore Services
             </Button>
@@ -51,6 +66,7 @@ const HeroSection = () => {
               variant="outline" 
               size="lg" 
               className="border-cosmic-gold text-cosmic-gold hover:bg-cosmic-gold hover:text-white px-8 py-4 text-lg"
+              onClick={scrollToAbout}
             >
               Learn More
             </Button>
