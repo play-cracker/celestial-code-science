@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { Menu, X, Star } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,7 +18,11 @@ const Navigation = () => {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <div className="flex items-center space-x-2">
-            <Star className="h-8 w-8 text-cosmic-gold animate-twinkle" />
+            <img 
+              src="/lovable-uploads/23688a13-af27-4cfc-b351-eaf115dbaef1.png" 
+              alt="Celestial Code Logo" 
+              className="h-8 w-auto"
+            />
             <span className="text-xl font-bold gradient-text">Celestial Code</span>
           </div>
 
