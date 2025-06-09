@@ -23,9 +23,7 @@ const KundaliSection = () => {
     name: '',
     date: '',
     time: '',
-    place: '',
-    lat: '',
-    lon: ''
+    place: ''
   });
   const [kundaliData, setKundaliData] = useState<KundaliData | null>(null);
   const [loading, setLoading] = useState(false);
@@ -126,35 +124,6 @@ const KundaliSection = () => {
                     placeholder="City, Country"
                     required
                   />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="lat">Latitude</Label>
-                    <Input
-                      id="lat"
-                      name="lat"
-                      type="number"
-                      step="any"
-                      value={formData.lat}
-                      onChange={handleInputChange}
-                      placeholder="e.g., 28.6139"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="lon">Longitude</Label>
-                    <Input
-                      id="lon"
-                      name="lon"
-                      type="number"
-                      step="any"
-                      value={formData.lon}
-                      onChange={handleInputChange}
-                      placeholder="e.g., 77.2090"
-                      required
-                    />
-                  </div>
                 </div>
 
                 <Button type="submit" className="w-full" disabled={loading}>
