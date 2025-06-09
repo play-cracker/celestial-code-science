@@ -1,4 +1,3 @@
-
 import { useEffect, useRef } from 'react';
 
 interface Star {
@@ -24,7 +23,7 @@ const AnimatedStars = () => {
     const stars: Star[] = [];
     const connectionDistance = 100;
 
-    // Initialize stars with higher brightness for better visibility
+    // Initialize stars with even higher brightness for better visibility
     for (let i = 0; i < starCount; i++) {
       stars.push({
         id: i,
@@ -33,21 +32,21 @@ const AnimatedStars = () => {
         vx: (Math.random() - 0.5) * 2,
         vy: (Math.random() - 0.5) * 2,
         size: Math.random() * 1.5 + 2,
-        brightness: Math.random() * 0.6 + 0.4, // Increased brightness range
+        brightness: Math.random() * 0.4 + 0.7, // Increased to 0.7-1.1 range for more brightness
       });
     }
 
     starsRef.current = stars;
 
-    // Create star elements with better visibility colors
+    // Create star elements with much brighter colors
     stars.forEach((star) => {
       const starElement = document.createElement('div');
       starElement.className = 'absolute rounded-full';
       starElement.style.width = `${star.size}px`;
       starElement.style.height = `${star.size}px`;
-      // Use bright white/silver color for better contrast
-      starElement.style.background = `rgba(248, 250, 252, ${star.brightness})`;
-      starElement.style.boxShadow = `0 0 ${star.size * 4}px rgba(248, 250, 252, ${star.brightness * 0.8}), 0 0 ${star.size * 2}px rgba(255, 215, 0, ${star.brightness * 0.3})`;
+      // Use very bright white color for maximum contrast
+      starElement.style.background = `rgba(255, 255, 255, ${star.brightness})`;
+      starElement.style.boxShadow = `0 0 ${star.size * 6}px rgba(255, 255, 255, ${star.brightness * 0.9}), 0 0 ${star.size * 3}px rgba(255, 215, 0, ${star.brightness * 0.5})`;
       starElement.id = `star-${star.id}`;
       container.appendChild(starElement);
     });
@@ -91,12 +90,12 @@ const AnimatedStars = () => {
           const distance = Math.sqrt(dx * dx + dy * dy);
 
           if (distance < connectionDistance) {
-            // Create connection line with better visibility
+            // Create much brighter connection lines
             const line = document.createElement('div');
             line.className = 'connection-line';
             
             const angle = Math.atan2(dy, dx);
-            const opacity = Math.max(0, 1 - distance / connectionDistance) * 0.4; // Increased opacity
+            const opacity = Math.max(0, 1 - distance / connectionDistance) * 0.6; // Increased opacity to 0.6
             
             line.style.position = 'absolute';
             line.style.left = `${star.x}px`;
@@ -105,8 +104,8 @@ const AnimatedStars = () => {
             line.style.height = '1px';
             line.style.transform = `rotate(${angle}rad)`;
             line.style.transformOrigin = '0 0';
-            // Use silver/white for connection lines for better visibility
-            line.style.background = `rgba(203, 213, 225, ${opacity})`;
+            // Use bright white for connection lines with higher opacity
+            line.style.background = `rgba(255, 255, 255, ${opacity})`;
             line.style.pointerEvents = 'none';
             
             container.appendChild(line);
