@@ -1,6 +1,6 @@
 
 import { Card, CardContent } from '@/components/ui/card';
-import { Phone, MessageCircle } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 
 const ContactSection = () => {
   const handleWhatsAppClick = () => {
@@ -17,19 +17,7 @@ const ContactSection = () => {
           </p>
         </div>
 
-        <div className="max-w-md mx-auto space-y-6">
-          <Card className="glass border-cosmic-purple/30">
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-4">
-                <Phone className="h-8 w-8 text-cosmic-gold" />
-                <div>
-                  <h3 className="font-semibold">Phone</h3>
-                  <p className="text-muted-foreground">+1 (555) 123-4567</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
+        <div className="max-w-md mx-auto">
           <Card className="glass border-cosmic-purple/30 cursor-pointer hover:bg-white/10 transition-colors" onClick={handleWhatsAppClick}>
             <CardContent className="p-6">
               <div className="flex items-center space-x-4">
