@@ -68,7 +68,7 @@ const Navigation = () => {
         {/* Mobile Navigation */}
         {isOpen && (
           <div className="md:hidden">
-            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 glass rounded-lg mt-2">
+            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 glass rounded-lg mt-4 mb-2">
               {navItems.map((item) => (
                 item.href.startsWith('/#') ? (
                   <a
