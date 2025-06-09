@@ -19,7 +19,7 @@ const HeroSection = () => {
   };
 
   return (
-    <section id="home" className="min-h-screen flex items-center justify-center relative celestial-bg">
+    <section id="home" className="min-h-screen flex items-center justify-center relative celestial-bg pt-24 md:pt-28">
       {/* Animated background elements */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-cosmic-purple/20 rounded-full blur-3xl animate-float"></div>
