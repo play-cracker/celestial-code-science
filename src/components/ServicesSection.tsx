@@ -1,44 +1,62 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChartBar, Calculator, BookOpen, Zap, Microscope, Target } from 'lucide-react';
+import { ChartBar, Users, MessageCircle, Clock, Briefcase, FileText, MapPin, History, TrendingUp } from 'lucide-react';
 
 const ServicesSection = () => {
   const services = [
     {
       icon: ChartBar,
-      title: "Natal Chart Analysis",
-      description: "Comprehensive birth chart interpretation using advanced mathematical algorithms and traditional astrological wisdom.",
-      features: ["Precise planetary calculations", "Statistical pattern recognition", "Personality trait mapping"]
+      title: "Birth Chart Readings",
+      description: "Explore personality, strengths, and challenges.",
+      features: ["Complete natal chart analysis", "Personality insights", "Life path guidance"]
     },
     {
-      icon: Calculator,
-      title: "Predictive Modeling",
-      description: "Future trend analysis combining astrological transits with data-driven predictive models.",
-      features: ["Transit timing calculations", "Probability assessments", "Timeline optimization"]
+      icon: Users,
+      title: "Comparative Astrology", 
+      description: "Relationship insights via dual chart readings.",
+      features: ["Synastry analysis", "Compatibility assessment", "Relationship dynamics"]
     },
     {
-      icon: BookOpen,
-      title: "Compatibility Analysis",
-      description: "Relationship compatibility assessment using synastry analysis and behavioral science metrics.",
-      features: ["Synastry calculations", "Communication patterns", "Long-term compatibility scores"]
+      icon: MessageCircle,
+      title: "Consultations",
+      description: "Personal sessions for life guidance.",
+      features: ["One-on-one guidance", "Life direction advice", "Question & answer sessions"]
     },
     {
-      icon: Zap,
-      title: "Life Timing",
-      description: "Optimal timing for major life decisions using planetary cycles and statistical analysis.",
-      features: ["Career transition timing", "Investment opportunities", "Relationship milestones"]
+      icon: Clock,
+      title: "Electional Astrology",
+      description: "Pick the perfect time for events.",
+      features: ["Optimal timing selection", "Event planning", "Auspicious moments"]
     },
     {
-      icon: Microscope,
-      title: "Research Consultations",
-      description: "Custom astrological research projects with scientific methodology and peer review.",
-      features: ["Hypothesis testing", "Data validation", "Research documentation"]
+      icon: Briefcase,
+      title: "Career & Business",
+      description: "Strategic planning using planetary data.",
+      features: ["Career guidance", "Business timing", "Professional development"]
     },
     {
-      icon: Target,
-      title: "Goal Optimization",
-      description: "Strategic planning sessions that align personal objectives with cosmic cycles.",
-      features: ["Goal setting frameworks", "Progress tracking", "Milestone planning"]
+      icon: FileText,
+      title: "Astrological Reports",
+      description: "Detailed written insights across themes.",
+      features: ["Comprehensive reports", "Multiple life areas", "Written documentation"]
+    },
+    {
+      icon: MapPin,
+      title: "Astrocartography",
+      description: "Location-based destiny exploration.",
+      features: ["Geographic influences", "Relocation guidance", "Place-based insights"]
+    },
+    {
+      icon: History,
+      title: "Past Life Reading",
+      description: "Connect past life themes to today's path.",
+      features: ["Past life exploration", "Karmic patterns", "Soul journey insights"]
+    },
+    {
+      icon: TrendingUp,
+      title: "Transits & Progressions",
+      description: "Stay in sync with cosmic movements.",
+      features: ["Current influences", "Future timing", "Planetary cycles"]
     }
   ];
 
@@ -56,12 +74,12 @@ const ServicesSection = () => {
           {services.map((service, index) => (
             <Card 
               key={service.title} 
-              className="glass hover:bg-white/20 transition-all duration-300 animate-float border-cosmic-purple/30"
+              className="glass hover:bg-white/20 transition-all duration-300 animate-float border-cosmic-amber/30"
               style={{ animationDelay: `${index * 0.1}s` }}
             >
               <CardHeader>
                 <div className="flex items-center space-x-3 mb-3">
-                  <service.icon className="h-8 w-8 text-cosmic-gold" />
+                  <service.icon className="h-8 w-8 text-cosmic-amber" />
                   <CardTitle className="text-xl">{service.title}</CardTitle>
                 </div>
                 <CardDescription className="text-muted-foreground">
@@ -72,7 +90,7 @@ const ServicesSection = () => {
                 <ul className="space-y-2">
                   {service.features.map((feature, idx) => (
                     <li key={idx} className="flex items-center space-x-2 text-sm">
-                      <div className="w-1.5 h-1.5 bg-cosmic-gold rounded-full"></div>
+                      <div className="w-1.5 h-1.5 bg-cosmic-amber rounded-full"></div>
                       <span>{feature}</span>
                     </li>
                   ))}
