@@ -1,11 +1,14 @@
-
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Mail, Phone, MapPin, Send } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, MessageCircle } from 'lucide-react';
 
 const ContactSection = () => {
+  const handleWhatsAppClick = () => {
+    window.open('https://wa.me/919036544997?text=We%27re%20here%20to%20guide%20you%20through%20your%20astrological%20journey!', '_blank');
+  };
+
   return (
     <section id="contact" className="py-20 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -23,6 +26,7 @@ const ContactSection = () => {
               <CardTitle className="text-2xl gradient-text">Send us a message</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
+              
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium mb-2">First Name</label>
@@ -85,6 +89,19 @@ const ContactSection = () => {
                   <div>
                     <h3 className="font-semibold">Phone</h3>
                     <p className="text-muted-foreground">+1 (555) 123-4567</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="glass border-cosmic-purple/30 cursor-pointer hover:bg-white/10 transition-colors" onClick={handleWhatsAppClick}>
+              <CardContent className="p-6">
+                <div className="flex items-center space-x-4">
+                  <MessageCircle className="h-8 w-8 text-cosmic-gold" />
+                  <div>
+                    <h3 className="font-semibold">WhatsApp</h3>
+                    <p className="text-muted-foreground">+91 9036544997</p>
+                    <p className="text-sm text-muted-foreground/80 mt-1">Click to chat with us</p>
                   </div>
                 </div>
               </CardContent>
