@@ -63,13 +63,14 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
-				// Celestial theme colors
+				// Professional celestial theme colors
 				cosmic: {
-					purple: '#6B46C1',
-					indigo: '#4338CA',
-					blue: '#1E40AF',
-					gold: '#F59E0B',
-					silver: '#E5E7EB'
+					navy: '#1E293B',      // Deep professional navy
+					slate: '#334155',     // Professional slate
+					steel: '#475569',     // Steel blue
+					amber: '#D97706',     // Professional amber/gold
+					platinum: '#F1F5F9',  // Light platinum
+					charcoal: '#0F172A'   // Deep charcoal
 				}
 			},
 			borderRadius: {
@@ -99,12 +100,12 @@ export default {
 					'50%': { transform: 'translateY(-10px)' }
 				},
 				'twinkle': {
-					'0%, 100%': { opacity: '0.3' },
+					'0%, 100%': { opacity: '0.4' },
 					'50%': { opacity: '1' }
 				},
 				'glow': {
-					'0%, 100%': { boxShadow: '0 0 20px rgba(107, 70, 193, 0.3)' },
-					'50%': { boxShadow: '0 0 30px rgba(107, 70, 193, 0.6)' }
+					'0%, 100%': { boxShadow: '0 0 20px rgba(217, 119, 6, 0.3)' },
+					'50%': { boxShadow: '0 0 30px rgba(217, 119, 6, 0.5)' }
 				}
 			},
 			animation: {
