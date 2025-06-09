@@ -1,6 +1,6 @@
 
 import { Button } from '@/components/ui/button';
-import { Telescope, Star, Atom } from 'lucide-react';
+import { Telescope, Star, Atom, ArrowRight, Sparkles } from 'lucide-react';
 
 const HeroSection = () => {
   const scrollToServices = () => {
@@ -53,22 +53,29 @@ const HeroSection = () => {
             </div>
           </div>
 
-          {/* CTA buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          {/* Enhanced CTA buttons */}
+          <div className="flex flex-col sm:flex-row gap-6 justify-center">
             <Button 
               size="lg" 
-              className="bg-cosmic-purple hover:bg-cosmic-purple/80 text-white px-8 py-4 text-lg"
+              className="group relative bg-gradient-to-r from-cosmic-purple to-cosmic-blue hover:from-cosmic-purple/80 hover:to-cosmic-blue/80 text-white px-10 py-6 text-lg font-semibold rounded-xl shadow-2xl border border-cosmic-purple/30 backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:shadow-cosmic-purple/25"
               onClick={scrollToServices}
             >
+              <Sparkles className="w-5 h-5 mr-2 group-hover:animate-pulse" />
               Explore Services
+              <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
+              <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-cosmic-gold/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             </Button>
+            
             <Button 
               variant="outline" 
               size="lg" 
-              className="border-cosmic-gold text-cosmic-gold hover:bg-cosmic-gold hover:text-white px-8 py-4 text-lg"
+              className="group relative border-2 border-cosmic-gold bg-transparent hover:bg-cosmic-gold text-cosmic-gold hover:text-cosmic-navy px-10 py-6 text-lg font-semibold rounded-xl shadow-xl backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:shadow-cosmic-gold/25"
               onClick={scrollToAbout}
             >
+              <Star className="w-5 h-5 mr-2 group-hover:animate-twinkle" />
               Learn More
+              <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
+              <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-cosmic-purple/10 to-cosmic-blue/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             </Button>
           </div>
 
