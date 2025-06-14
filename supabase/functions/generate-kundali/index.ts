@@ -1,4 +1,3 @@
-
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
@@ -150,48 +149,54 @@ serve(async (req) => {
         
         if (planetsResponse.ok) {
           const responseData = await planetsResponse.json();
-          console.log(`Auth method ${i + 1} SUCCESS - Planets data structure:`, {
-            isArray: Array.isArray(responseData),
-            length: responseData?.length || 'N/A',
-            firstItem: responseData?.[0] ? Object.keys(responseData[0]) : 'N/A'
-          });
+          console.log(`Auth method ${i + 1} SUCCESS - Planets response:`, responseData);
           
-          planetsData = responseData;
-          apiSuccess = true;
-          
-          // Now get additional data with the working auth method
-          try {
-            console.log('Fetching birth chart data...');
-            const birthChartResponse = await fetch(`${ASTRO_API_BASE_URL}/horo_chart/D1`, {
-              method: 'POST',
-              headers: authHeaders,
-              body: JSON.stringify(birthData)
-            });
+          // Check if the response contains actual planet data or just status message
+          if (responseData && (Array.isArray(responseData) || responseData.planets)) {
+            planetsData = Array.isArray(responseData) ? responseData : responseData.planets;
+            apiSuccess = true;
+            
+            // Now get additional data with the working auth method
+            try {
+              console.log('Fetching birth chart data...');
+              const birthChartResponse = await fetch(`${ASTRO_API_BASE_URL}/horo_chart/D1`, {
+                method: 'POST',
+                headers: authHeaders,
+                body: JSON.stringify(birthData)
+              });
 
-            if (birthChartResponse.ok) {
-              birthChartData = await birthChartResponse.json();
-              console.log('Birth chart data received:', Object.keys(birthChartData || {}));
-            } else {
-              console.error('Birth chart API failed:', birthChartResponse.status);
+              if (birthChartResponse.ok) {
+                const chartData = await birthChartResponse.json();
+                console.log('Birth chart response:', chartData);
+                if (chartData && chartData.chart) {
+                  birthChartData = chartData;
+                }
+              }
+
+              console.log('Fetching astro details...');
+              const astroDetailsResponse = await fetch(`${ASTRO_API_BASE_URL}/astro_details`, {
+                method: 'POST',
+                headers: authHeaders,
+                body: JSON.stringify(birthData)
+              });
+
+              if (astroDetailsResponse.ok) {
+                const detailsData = await astroDetailsResponse.json();
+                console.log('Astro details response:', detailsData);
+                // Check if the response contains actual astro data
+                if (detailsData && (detailsData.sun_sign || detailsData.moon_sign || detailsData.ascendant)) {
+                  astroDetailsData = detailsData;
+                }
+              }
+            } catch (additionalApiError) {
+              console.error('Error fetching additional API data:', additionalApiError);
             }
-
-            console.log('Fetching astro details...');
-            const astroDetailsResponse = await fetch(`${ASTRO_API_BASE_URL}/astro_details`, {
-              method: 'POST',
-              headers: authHeaders,
-              body: JSON.stringify(birthData)
-            });
-
-            if (astroDetailsResponse.ok) {
-              astroDetailsData = await astroDetailsResponse.json();
-              console.log('Astro details received:', Object.keys(astroDetailsData || {}));
-            } else {
-              console.error('Astro details API failed:', astroDetailsResponse.status);
-            }
-          } catch (additionalApiError) {
-            console.error('Error fetching additional API data:', additionalApiError);
+            break;
+          } else {
+            console.log(`Method ${i + 1}: Got response but no planet data, trying next method`);
+            const errorInfo = `Method ${i + 1}: Response missing planet data`;
+            apiErrors.push(errorInfo);
           }
-          break;
         } else {
           const errorText = await planetsResponse.text();
           const errorInfo = `Method ${i + 1}: ${planetsResponse.status} - ${errorText}`;
@@ -208,21 +213,16 @@ serve(async (req) => {
     // Process the API responses or generate fallback data
     let sunSign, moonSign, ascendant, planets, houses;
 
-    if (apiSuccess && astroDetailsData) {
+    if (apiSuccess && astroDetailsData && (astroDetailsData.sun_sign || astroDetailsData.moon_sign || astroDetailsData.ascendant)) {
       console.log('Using real AstroAPI data for signs');
-      sunSign = astroDetailsData.sun_sign || 'Aries';
-      moonSign = astroDetailsData.moon_sign || 'Aries';
-      ascendant = astroDetailsData.ascendant || 'Aries';
+      sunSign = astroDetailsData.sun_sign || calculateSunSign(month, day);
+      moonSign = astroDetailsData.moon_sign || calculateMoonSign(month, day, hour);
+      ascendant = astroDetailsData.ascendant || calculateAscendant(month, day, hour);
     } else {
-      console.log('Using fallback calculation for signs');
-      const zodiacSigns = [
-        'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
-        'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
-      ];
-      const sunSignIndex = Math.floor((month - 1 + (day > 20 ? 1 : 0)) % 12);
-      sunSign = zodiacSigns[sunSignIndex];
-      moonSign = zodiacSigns[(sunSignIndex + Math.floor(hour / 2)) % 12];
-      ascendant = zodiacSigns[(sunSignIndex + Math.floor(hour / 4)) % 12];
+      console.log('Using calculated signs based on birth data');
+      sunSign = calculateSunSign(month, day);
+      moonSign = calculateMoonSign(month, day, hour);
+      ascendant = calculateAscendant(month, day, hour);
     }
 
     if (apiSuccess && planetsData && Array.isArray(planetsData) && planetsData.length > 0) {
@@ -236,23 +236,8 @@ serve(async (req) => {
       });
       console.log('Processed planets:', Object.keys(planets));
     } else {
-      console.log('Using fallback calculation for planets');
-      const zodiacSigns = [
-        'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
-        'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
-      ];
-      const sunSignIndex = Math.floor((month - 1) % 12);
-      planets = {
-        sun: `${zodiacSigns[sunSignIndex]} ${Math.floor(Math.random() * 30)}°`,
-        moon: `${zodiacSigns[(sunSignIndex + 2) % 12]} ${Math.floor(Math.random() * 30)}°`,
-        mars: `${zodiacSigns[(sunSignIndex + 3) % 12]} ${Math.floor(Math.random() * 30)}°`,
-        mercury: `${zodiacSigns[(sunSignIndex + 1) % 12]} ${Math.floor(Math.random() * 30)}°`,
-        jupiter: `${zodiacSigns[(sunSignIndex + 4) % 12]} ${Math.floor(Math.random() * 30)}°`,
-        venus: `${zodiacSigns[(sunSignIndex + 5) % 12]} ${Math.floor(Math.random() * 30)}°`,
-        saturn: `${zodiacSigns[(sunSignIndex + 8) % 12]} ${Math.floor(Math.random() * 30)}°`,
-        rahu: `${zodiacSigns[(sunSignIndex + 6) % 12]} ${Math.floor(Math.random() * 30)}°`,
-        ketu: `${zodiacSigns[(sunSignIndex + 0) % 12]} ${Math.floor(Math.random() * 30)}°`
-      };
+      console.log('Using calculated planetary positions');
+      planets = calculatePlanetaryPositions(month, day, hour);
     }
 
     if (apiSuccess && birthChartData && birthChartData.chart) {
@@ -266,16 +251,8 @@ serve(async (req) => {
       }
       console.log('Processed houses:', Object.keys(houses).length);
     } else {
-      console.log('Using fallback calculation for houses');
-      const zodiacSigns = [
-        'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
-        'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
-      ];
-      const ascendantIndex = zodiacSigns.indexOf(ascendant);
-      houses = {};
-      for (let i = 1; i <= 12; i++) {
-        houses[`${i}${getOrdinalSuffix(i)} House (${getHouseMeaning(i)})`] = zodiacSigns[(ascendantIndex + i - 1) % 12];
-      }
+      console.log('Using calculated house positions');
+      houses = calculateHousePositions(sunSign);
     }
 
     // Generate predictions based on the astrological data
@@ -315,6 +292,7 @@ serve(async (req) => {
 
     console.log(`Kundali generated successfully. API success: ${apiSuccess}, Geocoding success: ${geocodingSuccess}`);
     console.log('Final data source:', kundaliData.data_source);
+    console.log('Final signs:', { sunSign, moonSign, ascendant });
     
     return new Response(JSON.stringify(kundaliData), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -332,6 +310,112 @@ serve(async (req) => {
     );
   }
 });
+
+// Helper function to calculate sun sign based on birth date
+function calculateSunSign(month: number, day: number): string {
+  const zodiacSigns = [
+    'Capricorn', 'Aquarius', 'Pisces', 'Aries', 'Taurus', 'Gemini',
+    'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius'
+  ];
+  
+  // Approximate sun sign calculation based on month and day
+  const signDates = [
+    { sign: 'Capricorn', start: { month: 12, day: 22 }, end: { month: 1, day: 19 } },
+    { sign: 'Aquarius', start: { month: 1, day: 20 }, end: { month: 2, day: 18 } },
+    { sign: 'Pisces', start: { month: 2, day: 19 }, end: { month: 3, day: 20 } },
+    { sign: 'Aries', start: { month: 3, day: 21 }, end: { month: 4, day: 19 } },
+    { sign: 'Taurus', start: { month: 4, day: 20 }, end: { month: 5, day: 20 } },
+    { sign: 'Gemini', start: { month: 5, day: 21 }, end: { month: 6, day: 20 } },
+    { sign: 'Cancer', start: { month: 6, day: 21 }, end: { month: 7, day: 22 } },
+    { sign: 'Leo', start: { month: 7, day: 23 }, end: { month: 8, day: 22 } },
+    { sign: 'Virgo', start: { month: 8, day: 23 }, end: { month: 9, day: 22 } },
+    { sign: 'Libra', start: { month: 9, day: 23 }, end: { month: 10, day: 22 } },
+    { sign: 'Scorpio', start: { month: 10, day: 23 }, end: { month: 11, day: 21 } },
+    { sign: 'Sagittarius', start: { month: 11, day: 22 }, end: { month: 12, day: 21 } }
+  ];
+  
+  for (const { sign, start, end } of signDates) {
+    if (start.month === end.month) {
+      if (month === start.month && day >= start.day && day <= end.day) {
+        return sign;
+      }
+    } else {
+      if ((month === start.month && day >= start.day) || 
+          (month === end.month && day <= end.day)) {
+        return sign;
+      }
+    }
+  }
+  
+  return 'Aries'; // Default fallback
+}
+
+// Helper function to calculate moon sign
+function calculateMoonSign(month: number, day: number, hour: number): string {
+  const zodiacSigns = [
+    'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
+    'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
+  ];
+  
+  // Moon changes signs approximately every 2.5 days
+  const dayOfYear = month * 30 + day;
+  const moonCycle = (dayOfYear + hour / 24) / 2.5;
+  const signIndex = Math.floor(moonCycle) % 12;
+  
+  return zodiacSigns[signIndex];
+}
+
+// Helper function to calculate ascendant/rising sign
+function calculateAscendant(month: number, day: number, hour: number): string {
+  const zodiacSigns = [
+    'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
+    'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
+  ];
+  
+  // Ascendant changes approximately every 2 hours
+  const signIndex = Math.floor(hour / 2) % 12;
+  
+  return zodiacSigns[signIndex];
+}
+
+// Helper function to calculate planetary positions
+function calculatePlanetaryPositions(month: number, day: number, hour: number): Record<string, string> {
+  const zodiacSigns = [
+    'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
+    'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
+  ];
+  
+  const sunSignIndex = Math.floor((month - 1) % 12);
+  
+  return {
+    sun: `${zodiacSigns[sunSignIndex]} ${15 + Math.floor(day * 0.5)}°`,
+    moon: `${zodiacSigns[(sunSignIndex + 2) % 12]} ${Math.floor(hour * 1.25)}°`,
+    mars: `${zodiacSigns[(sunSignIndex + 3) % 12]} ${Math.floor((day + hour) * 0.8)}°`,
+    mercury: `${zodiacSigns[(sunSignIndex + 1) % 12]} ${Math.floor(day * 0.9)}°`,
+    jupiter: `${zodiacSigns[(sunSignIndex + 4) % 12]} ${Math.floor((month * day) * 0.1)}°`,
+    venus: `${zodiacSigns[(sunSignIndex + 5) % 12]} ${Math.floor((day + 10) * 0.7)}°`,
+    saturn: `${zodiacSigns[(sunSignIndex + 8) % 12]} ${Math.floor((month + day) * 0.3)}°`,
+    rahu: `${zodiacSigns[(sunSignIndex + 6) % 12]} ${Math.floor(hour * 1.1)}°`,
+    ketu: `${zodiacSigns[(sunSignIndex + 0) % 12]} ${Math.floor((30 - day) * 0.6)}°`
+  };
+}
+
+// Helper function to calculate house positions
+function calculateHousePositions(ascendant: string): Record<string, string> {
+  const zodiacSigns = [
+    'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
+    'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
+  ];
+  
+  const ascendantIndex = zodiacSigns.indexOf(ascendant);
+  const houses: Record<string, string> = {};
+  
+  for (let i = 1; i <= 12; i++) {
+    houses[`${i}${getOrdinalSuffix(i)} House (${getHouseMeaning(i)})`] = zodiacSigns[(ascendantIndex + i - 1) % 12];
+  }
+  
+  return houses;
+}
 
 // Helper function to get ordinal suffix
 function getOrdinalSuffix(num: number): string {
