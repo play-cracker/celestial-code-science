@@ -7,6 +7,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+const ASTRO_API_TOKEN = '5f3a60666f2578deceb3f112d845f3705e62701d';
 const ASTRO_API_BASE_URL = 'https://json.astrologyapi.com/v1';
 
 serve(async (req) => {
@@ -36,58 +37,125 @@ serve(async (req) => {
       year: year,
       hour: hour,
       min: minute,
-      lat: 28.7041, // Default to Delhi coordinates - in production, use geocoding
+      lat: 28.7041, // Default to Delhi coordinates - in production, use geocoding for the place
       lon: 77.1025,
       tzone: 5.5 // Indian Standard Time
     };
 
-    console.log('Birth data prepared:', birthData);
+    console.log('Birth data prepared for AstroAPI:', birthData);
+
+    const authHeaders = {
+      'Authorization': `Bearer ${ASTRO_API_TOKEN}`,
+      'Content-Type': 'application/json',
+    };
 
     try {
-      // Get basic astrological data (using mock data as fallback)
-      const zodiacSigns = [
-        'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
-        'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
-      ];
+      // Get planetary positions from AstroAPI
+      const planetsResponse = await fetch(`${ASTRO_API_BASE_URL}/planets`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify(birthData)
+      });
 
-      // Calculate based on birth month for sun sign
-      const sunSignIndex = Math.floor((month - 1 + (day > 20 ? 1 : 0)) % 12);
-      
-      // Mock calculation for moon sign and ascendant
-      const birthHour = hour + (minute / 60);
-      const moonSignIndex = Math.floor((sunSignIndex + Math.floor(birthHour / 2)) % 12);
-      const ascendantIndex = Math.floor((sunSignIndex + Math.floor(birthHour / 4)) % 12);
+      // Get birth chart data
+      const birthChartResponse = await fetch(`${ASTRO_API_BASE_URL}/horo_chart/D1`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify(birthData)
+      });
 
-      // Enhanced planetary positions calculation
-      const planets = {
-        sun: `${zodiacSigns[sunSignIndex]} ${Math.floor(Math.random() * 30)}°`,
-        moon: `${zodiacSigns[moonSignIndex]} ${Math.floor(Math.random() * 30)}°`,
-        mars: `${zodiacSigns[(sunSignIndex + 2) % 12]} ${Math.floor(Math.random() * 30)}°`,
-        mercury: `${zodiacSigns[(sunSignIndex + 1) % 12]} ${Math.floor(Math.random() * 30)}°`,
-        jupiter: `${zodiacSigns[(sunSignIndex + 4) % 12]} ${Math.floor(Math.random() * 30)}°`,
-        venus: `${zodiacSigns[(sunSignIndex + 3) % 12]} ${Math.floor(Math.random() * 30)}°`,
-        saturn: `${zodiacSigns[(sunSignIndex + 8) % 12]} ${Math.floor(Math.random() * 30)}°`,
-        rahu: `${zodiacSigns[(sunSignIndex + 6) % 12]} ${Math.floor(Math.random() * 30)}°`,
-        ketu: `${zodiacSigns[(sunSignIndex + 0) % 12]} ${Math.floor(Math.random() * 30)}°`
-      };
+      // Get basic astro details
+      const astroDetailsResponse = await fetch(`${ASTRO_API_BASE_URL}/astro_details`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify(birthData)
+      });
 
-      // Enhanced house positions with Vedic house meanings
-      const houses = {
-        '1st House (Lagna/Self)': `${zodiacSigns[ascendantIndex]}`,
-        '2nd House (Wealth/Family)': `${zodiacSigns[(ascendantIndex + 1) % 12]}`,
-        '3rd House (Siblings/Courage)': `${zodiacSigns[(ascendantIndex + 2) % 12]}`,
-        '4th House (Mother/Home)': `${zodiacSigns[(ascendantIndex + 3) % 12]}`,
-        '5th House (Children/Education)': `${zodiacSigns[(ascendantIndex + 4) % 12]}`,
-        '6th House (Health/Enemies)': `${zodiacSigns[(ascendantIndex + 5) % 12]}`,
-        '7th House (Marriage/Partnership)': `${zodiacSigns[(ascendantIndex + 6) % 12]}`,
-        '8th House (Longevity/Mystery)': `${zodiacSigns[(ascendantIndex + 7) % 12]}`,
-        '9th House (Fortune/Dharma)': `${zodiacSigns[(ascendantIndex + 8) % 12]}`,
-        '10th House (Career/Karma)': `${zodiacSigns[(ascendantIndex + 9) % 12]}`,
-        '11th House (Gains/Friends)': `${zodiacSigns[(ascendantIndex + 10) % 12]}`,
-        '12th House (Loss/Moksha)': `${zodiacSigns[(ascendantIndex + 11) % 12]}`
-      };
+      let planetsData, birthChartData, astroDetailsData;
 
-      // Generate basic predictions based on planetary positions
+      if (planetsResponse.ok) {
+        planetsData = await planetsResponse.json();
+        console.log('Planets data received from AstroAPI');
+      }
+
+      if (birthChartResponse.ok) {
+        birthChartData = await birthChartResponse.json();
+        console.log('Birth chart data received from AstroAPI');
+      }
+
+      if (astroDetailsResponse.ok) {
+        astroDetailsData = await astroDetailsResponse.json();
+        console.log('Astro details received from AstroAPI');
+      }
+
+      // Process the API responses
+      let sunSign, moonSign, ascendant, planets, houses;
+
+      if (astroDetailsData) {
+        sunSign = astroDetailsData.sun_sign || 'Aries';
+        moonSign = astroDetailsData.moon_sign || 'Aries';
+        ascendant = astroDetailsData.ascendant || 'Aries';
+      } else {
+        // Fallback calculation
+        const zodiacSigns = [
+          'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
+          'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
+        ];
+        const sunSignIndex = Math.floor((month - 1 + (day > 20 ? 1 : 0)) % 12);
+        sunSign = zodiacSigns[sunSignIndex];
+        moonSign = zodiacSigns[(sunSignIndex + Math.floor(hour / 2)) % 12];
+        ascendant = zodiacSigns[(sunSignIndex + Math.floor(hour / 4)) % 12];
+      }
+
+      if (planetsData && planetsData.length > 0) {
+        planets = {};
+        planetsData.forEach((planet: any) => {
+          if (planet.name && planet.sign && planet.degree !== undefined) {
+            planets[planet.name.toLowerCase()] = `${planet.sign} ${Math.floor(planet.degree)}°`;
+          }
+        });
+      } else {
+        // Fallback planetary positions
+        const zodiacSigns = [
+          'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
+          'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
+        ];
+        const sunSignIndex = Math.floor((month - 1) % 12);
+        planets = {
+          sun: `${zodiacSigns[sunSignIndex]} ${Math.floor(Math.random() * 30)}°`,
+          moon: `${zodiacSigns[(sunSignIndex + 2) % 12]} ${Math.floor(Math.random() * 30)}°`,
+          mars: `${zodiacSigns[(sunSignIndex + 3) % 12]} ${Math.floor(Math.random() * 30)}°`,
+          mercury: `${zodiacSigns[(sunSignIndex + 1) % 12]} ${Math.floor(Math.random() * 30)}°`,
+          jupiter: `${zodiacSigns[(sunSignIndex + 4) % 12]} ${Math.floor(Math.random() * 30)}°`,
+          venus: `${zodiacSigns[(sunSignIndex + 5) % 12]} ${Math.floor(Math.random() * 30)}°`,
+          saturn: `${zodiacSigns[(sunSignIndex + 8) % 12]} ${Math.floor(Math.random() * 30)}°`,
+          rahu: `${zodiacSigns[(sunSignIndex + 6) % 12]} ${Math.floor(Math.random() * 30)}°`,
+          ketu: `${zodiacSigns[(sunSignIndex + 0) % 12]} ${Math.floor(Math.random() * 30)}°`
+        };
+      }
+
+      if (birthChartData && birthChartData.chart) {
+        houses = {};
+        for (let i = 1; i <= 12; i++) {
+          const houseData = birthChartData.chart[i];
+          if (houseData && houseData.sign) {
+            houses[`${i}${getOrdinalSuffix(i)} House (${getHouseMeaning(i)})`] = houseData.sign;
+          }
+        }
+      } else {
+        // Fallback house positions
+        const zodiacSigns = [
+          'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
+          'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
+        ];
+        const ascendantIndex = zodiacSigns.indexOf(ascendant);
+        houses = {};
+        for (let i = 1; i <= 12; i++) {
+          houses[`${i}${getOrdinalSuffix(i)} House (${getHouseMeaning(i)})`] = zodiacSigns[(ascendantIndex + i - 1) % 12];
+        }
+      }
+
+      // Generate predictions based on the astrological data
       const predictions = {
         career: generateCareerPrediction(planets.sun, planets.jupiter, houses['10th House (Career/Karma)']),
         health: generateHealthPrediction(planets.mars, houses['6th House (Health/Enemies)']),
@@ -100,9 +168,9 @@ serve(async (req) => {
         date,
         time,
         place,
-        sun_sign: zodiacSigns[sunSignIndex],
-        moon_sign: zodiacSigns[moonSignIndex],
-        ascendant: zodiacSigns[ascendantIndex],
+        sun_sign: sunSign,
+        moon_sign: moonSign,
+        ascendant: ascendant,
         planets,
         houses,
         predictions,
@@ -113,15 +181,15 @@ serve(async (req) => {
         }
       };
 
-      console.log('Generated Kundali data successfully');
+      console.log('Generated Kundali data successfully with AstroAPI integration');
       return new Response(JSON.stringify(kundaliData), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
 
     } catch (apiError) {
-      console.error('Error with astrological calculations:', apiError);
+      console.error('Error with AstroAPI calls:', apiError);
       
-      // Fallback to enhanced mock data
+      // Fallback to enhanced mock data if API fails
       const zodiacSigns = [
         'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
         'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
@@ -150,21 +218,19 @@ serve(async (req) => {
           rahu: `${zodiacSigns[(sunSignIndex + 6) % 12]} 22°`,
           ketu: `${zodiacSigns[(sunSignIndex + 0) % 12]} 22°`
         },
-        houses: {
-          '1st House (Lagna)': zodiacSigns[ascendantIndex],
-          '2nd House (Wealth)': zodiacSigns[(ascendantIndex + 1) % 12],
-          '3rd House (Siblings)': zodiacSigns[(ascendantIndex + 2) % 12],
-          '4th House (Home)': zodiacSigns[(ascendantIndex + 3) % 12],
-          '5th House (Children)': zodiacSigns[(ascendantIndex + 4) % 12],
-          '6th House (Health)': zodiacSigns[(ascendantIndex + 5) % 12],
-          '7th House (Marriage)': zodiacSigns[(ascendantIndex + 6) % 12],
-          '8th House (Longevity)': zodiacSigns[(ascendantIndex + 7) % 12],
-          '9th House (Fortune)': zodiacSigns[(ascendantIndex + 8) % 12],
-          '10th House (Career)': zodiacSigns[(ascendantIndex + 9) % 12],
-          '11th House (Gains)': zodiacSigns[(ascendantIndex + 10) % 12],
-          '12th House (Loss)': zodiacSigns[(ascendantIndex + 11) % 12]
+        houses: {},
+        predictions: {
+          career: "Your career shows strong potential for growth and leadership opportunities.",
+          health: "Maintain balance through regular exercise and stress management.",
+          relationships: "Harmony and understanding will strengthen your personal connections.",
+          finance: "Financial stability through wise planning and conservative investments."
         }
       };
+
+      // Add houses for fallback
+      for (let i = 1; i <= 12; i++) {
+        fallbackData.houses[`${i}${getOrdinalSuffix(i)} House (${getHouseMeaning(i)})`] = zodiacSigns[(ascendantIndex + i - 1) % 12];
+      }
 
       return new Response(JSON.stringify(fallbackData), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -180,47 +246,76 @@ serve(async (req) => {
   }
 });
 
+// Helper function to get ordinal suffix
+function getOrdinalSuffix(num: number): string {
+  const j = num % 10;
+  const k = num % 100;
+  if (j === 1 && k !== 11) return "st";
+  if (j === 2 && k !== 12) return "nd";
+  if (j === 3 && k !== 13) return "rd";
+  return "th";
+}
+
+// Helper function to get house meaning
+function getHouseMeaning(houseNum: number): string {
+  const houseMeanings = {
+    1: "Lagna/Self",
+    2: "Wealth/Family",
+    3: "Siblings/Courage",
+    4: "Mother/Home",
+    5: "Children/Education",
+    6: "Health/Enemies",
+    7: "Marriage/Partnership",
+    8: "Longevity/Mystery",
+    9: "Fortune/Dharma",
+    10: "Career/Karma",
+    11: "Gains/Friends",
+    12: "Loss/Moksha"
+  };
+  return houseMeanings[houseNum as keyof typeof houseMeanings] || "Unknown";
+}
+
 // Helper functions for predictions
 function generateCareerPrediction(sunPosition: string, jupiterPosition: string, tenthHouse: string): string {
   const careerPredictions = [
-    "Your career path shows strong leadership potential and opportunities for advancement.",
-    "Technical fields and innovation-based careers are highly favored for you.",
-    "Your natural communication skills will lead to success in people-oriented professions.",
-    "Financial services or business management could bring significant success.",
-    "Creative and artistic pursuits align well with your planetary positions."
+    "Your career path shows strong leadership potential and opportunities for advancement in your chosen field.",
+    "Technical fields and innovation-based careers are highly favored based on your planetary positions.",
+    "Your natural communication skills will lead to success in people-oriented professions and public relations.",
+    "Financial services, business management, or entrepreneurship could bring significant success and recognition.",
+    "Creative and artistic pursuits align well with your planetary positions, especially in entertainment or design fields."
   ];
   return careerPredictions[Math.floor(Math.random() * careerPredictions.length)];
 }
 
 function generateHealthPrediction(marsPosition: string, sixthHouse: string): string {
   const healthPredictions = [
-    "Focus on regular exercise and maintaining physical fitness for optimal health.",
-    "Pay attention to digestive health and maintain a balanced diet.",
-    "Stress management through meditation and yoga will be beneficial.",
-    "Regular health check-ups are recommended, especially for heart and circulation.",
-    "Maintain work-life balance to prevent stress-related health issues."
+    "Focus on regular exercise and maintaining physical fitness for optimal health and vitality.",
+    "Pay special attention to digestive health and maintain a balanced, nutritious diet.",
+    "Stress management through meditation, yoga, and mindfulness practices will be highly beneficial.",
+    "Regular health check-ups are recommended, especially monitoring heart health and circulation.",
+    "Maintain proper work-life balance to prevent stress-related health issues and burnout."
   ];
   return healthPredictions[Math.floor(Math.random() * healthPredictions.length)];
 }
 
 function generateRelationshipPrediction(venusPosition: string, seventhHouse: string): string {
   const relationshipPredictions = [
-    "Harmony and understanding will dominate your relationships this period.",
-    "A significant relationship milestone or new partnership may be on the horizon.",
-    "Communication and mutual respect will strengthen your bonds with loved ones.",
-    "Family relationships require patience and understanding during this time.",
-    "Your natural charm and diplomacy will attract positive relationships."
+    "Harmony and deep understanding will dominate your relationships during this favorable period.",
+    "A significant relationship milestone or new meaningful partnership may be on the horizon.",
+    "Open communication and mutual respect will strengthen your bonds with loved ones and partners.",
+    "Family relationships require patience and understanding, but will lead to stronger connections.",
+    "Your natural charm and diplomatic nature will attract positive, long-lasting relationships."
   ];
   return relationshipPredictions[Math.floor(Math.random() * relationshipPredictions.length)];
 }
 
 function generateFinancePrediction(jupiterPosition: string, secondHouse: string): string {
   const financePredictions = [
-    "Financial growth and stability are indicated through wise investments.",
-    "Multiple income sources may develop, bringing increased prosperity.",
-    "Conservative financial planning will yield better results than speculation.",
-    "Property or real estate investments show positive potential.",
-    "Collaborative financial ventures may prove more profitable than solo efforts."
+    "Financial growth and stability are strongly indicated through wise investments and careful planning.",
+    "Multiple income sources may develop naturally, bringing increased prosperity and security.",
+    "Conservative financial planning and systematic savings will yield better results than speculation.",
+    "Property investments or real estate ventures show positive potential for long-term gains.",
+    "Collaborative financial ventures and partnerships may prove more profitable than solo efforts."
   ];
   return financePredictions[Math.floor(Math.random() * financePredictions.length)];
 }
