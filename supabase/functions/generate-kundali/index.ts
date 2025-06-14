@@ -1,4 +1,3 @@
-
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
@@ -18,8 +17,10 @@ serve(async (req) => {
 
   try {
     const { name, date, time, place } = await req.json();
+    console.log('Received request for Kundali generation:', { name, date, time, place });
 
     if (!name || !date || !time || !place) {
+      console.error('Missing required fields');
       return new Response(
         JSON.stringify({ error: 'All birth details are required' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -30,6 +31,30 @@ serve(async (req) => {
     const [year, month, day] = date.split('-').map(Number);
     const [hour, minute] = time.split(':').map(Number);
 
+    // Get coordinates for the birth place using geocoding
+    let lat = 28.7041; // Default to Delhi
+    let lon = 77.1025;
+    let tzone = 5.5; // Default to IST
+
+    try {
+      console.log('Attempting to geocode place:', place);
+      const geocodeResponse = await fetch(
+        `https://api.opencagedata.com/geocode/v1/json?q=${encodeURIComponent(place)}&key=YOUR_OPENCAGE_KEY&limit=1`
+      );
+      
+      if (geocodeResponse.ok) {
+        const geocodeData = await geocodeResponse.json();
+        if (geocodeData.results && geocodeData.results.length > 0) {
+          lat = geocodeData.results[0].geometry.lat;
+          lon = geocodeData.results[0].geometry.lng;
+          tzone = geocodeData.results[0].annotations.timezone.offset_sec / 3600;
+          console.log('Geocoded coordinates:', { lat, lon, tzone });
+        }
+      }
+    } catch (geocodeError) {
+      console.log('Geocoding failed, using default coordinates:', geocodeError);
+    }
+
     // Prepare birth data for AstroAPI
     const birthData = {
       day: day,
@@ -37,9 +62,9 @@ serve(async (req) => {
       year: year,
       hour: hour,
       min: minute,
-      lat: 28.7041, // Default to Delhi coordinates - in production, use geocoding for the place
-      lon: 77.1025,
-      tzone: 5.5 // Indian Standard Time
+      lat: lat,
+      lon: lon,
+      tzone: tzone
     };
 
     console.log('Birth data prepared for AstroAPI:', birthData);
@@ -49,198 +74,181 @@ serve(async (req) => {
       'Content-Type': 'application/json',
     };
 
+    let apiSuccess = false;
+    let planetsData, birthChartData, astroDetailsData;
+
     try {
+      console.log('Making API calls to AstroAPI...');
+      
       // Get planetary positions from AstroAPI
+      console.log('Fetching planetary positions...');
       const planetsResponse = await fetch(`${ASTRO_API_BASE_URL}/planets`, {
         method: 'POST',
         headers: authHeaders,
         body: JSON.stringify(birthData)
       });
 
+      console.log('Planets API response status:', planetsResponse.status);
+      
+      if (planetsResponse.ok) {
+        planetsData = await planetsResponse.json();
+        console.log('Planets data received successfully. Count:', planetsData?.length || 0);
+        apiSuccess = true;
+      } else {
+        const errorText = await planetsResponse.text();
+        console.error('Planets API error:', planetsResponse.status, errorText);
+      }
+
       // Get birth chart data
+      console.log('Fetching birth chart data...');
       const birthChartResponse = await fetch(`${ASTRO_API_BASE_URL}/horo_chart/D1`, {
         method: 'POST',
         headers: authHeaders,
         body: JSON.stringify(birthData)
       });
 
+      console.log('Birth chart API response status:', birthChartResponse.status);
+
+      if (birthChartResponse.ok) {
+        birthChartData = await birthChartResponse.json();
+        console.log('Birth chart data received successfully');
+        apiSuccess = true;
+      } else {
+        const errorText = await birthChartResponse.text();
+        console.error('Birth chart API error:', birthChartResponse.status, errorText);
+      }
+
       // Get basic astro details
+      console.log('Fetching astro details...');
       const astroDetailsResponse = await fetch(`${ASTRO_API_BASE_URL}/astro_details`, {
         method: 'POST',
         headers: authHeaders,
         body: JSON.stringify(birthData)
       });
 
-      let planetsData, birthChartData, astroDetailsData;
-
-      if (planetsResponse.ok) {
-        planetsData = await planetsResponse.json();
-        console.log('Planets data received from AstroAPI');
-      }
-
-      if (birthChartResponse.ok) {
-        birthChartData = await birthChartResponse.json();
-        console.log('Birth chart data received from AstroAPI');
-      }
+      console.log('Astro details API response status:', astroDetailsResponse.status);
 
       if (astroDetailsResponse.ok) {
         astroDetailsData = await astroDetailsResponse.json();
-        console.log('Astro details received from AstroAPI');
-      }
-
-      // Process the API responses
-      let sunSign, moonSign, ascendant, planets, houses;
-
-      if (astroDetailsData) {
-        sunSign = astroDetailsData.sun_sign || 'Aries';
-        moonSign = astroDetailsData.moon_sign || 'Aries';
-        ascendant = astroDetailsData.ascendant || 'Aries';
+        console.log('Astro details received successfully');
+        apiSuccess = true;
       } else {
-        // Fallback calculation
-        const zodiacSigns = [
-          'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
-          'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
-        ];
-        const sunSignIndex = Math.floor((month - 1 + (day > 20 ? 1 : 0)) % 12);
-        sunSign = zodiacSigns[sunSignIndex];
-        moonSign = zodiacSigns[(sunSignIndex + Math.floor(hour / 2)) % 12];
-        ascendant = zodiacSigns[(sunSignIndex + Math.floor(hour / 4)) % 12];
+        const errorText = await astroDetailsResponse.text();
+        console.error('Astro details API error:', astroDetailsResponse.status, errorText);
       }
-
-      if (planetsData && planetsData.length > 0) {
-        planets = {};
-        planetsData.forEach((planet: any) => {
-          if (planet.name && planet.sign && planet.degree !== undefined) {
-            planets[planet.name.toLowerCase()] = `${planet.sign} ${Math.floor(planet.degree)}°`;
-          }
-        });
-      } else {
-        // Fallback planetary positions
-        const zodiacSigns = [
-          'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
-          'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
-        ];
-        const sunSignIndex = Math.floor((month - 1) % 12);
-        planets = {
-          sun: `${zodiacSigns[sunSignIndex]} ${Math.floor(Math.random() * 30)}°`,
-          moon: `${zodiacSigns[(sunSignIndex + 2) % 12]} ${Math.floor(Math.random() * 30)}°`,
-          mars: `${zodiacSigns[(sunSignIndex + 3) % 12]} ${Math.floor(Math.random() * 30)}°`,
-          mercury: `${zodiacSigns[(sunSignIndex + 1) % 12]} ${Math.floor(Math.random() * 30)}°`,
-          jupiter: `${zodiacSigns[(sunSignIndex + 4) % 12]} ${Math.floor(Math.random() * 30)}°`,
-          venus: `${zodiacSigns[(sunSignIndex + 5) % 12]} ${Math.floor(Math.random() * 30)}°`,
-          saturn: `${zodiacSigns[(sunSignIndex + 8) % 12]} ${Math.floor(Math.random() * 30)}°`,
-          rahu: `${zodiacSigns[(sunSignIndex + 6) % 12]} ${Math.floor(Math.random() * 30)}°`,
-          ketu: `${zodiacSigns[(sunSignIndex + 0) % 12]} ${Math.floor(Math.random() * 30)}°`
-        };
-      }
-
-      if (birthChartData && birthChartData.chart) {
-        houses = {};
-        for (let i = 1; i <= 12; i++) {
-          const houseData = birthChartData.chart[i];
-          if (houseData && houseData.sign) {
-            houses[`${i}${getOrdinalSuffix(i)} House (${getHouseMeaning(i)})`] = houseData.sign;
-          }
-        }
-      } else {
-        // Fallback house positions
-        const zodiacSigns = [
-          'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
-          'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
-        ];
-        const ascendantIndex = zodiacSigns.indexOf(ascendant);
-        houses = {};
-        for (let i = 1; i <= 12; i++) {
-          houses[`${i}${getOrdinalSuffix(i)} House (${getHouseMeaning(i)})`] = zodiacSigns[(ascendantIndex + i - 1) % 12];
-        }
-      }
-
-      // Generate predictions based on the astrological data
-      const predictions = {
-        career: generateCareerPrediction(planets.sun, planets.jupiter, houses['10th House (Career/Karma)']),
-        health: generateHealthPrediction(planets.mars, houses['6th House (Health/Enemies)']),
-        relationships: generateRelationshipPrediction(planets.venus, houses['7th House (Marriage/Partnership)']),
-        finance: generateFinancePrediction(planets.jupiter, houses['2nd House (Wealth/Family)'])
-      };
-
-      const kundaliData = {
-        name,
-        date,
-        time,
-        place,
-        sun_sign: sunSign,
-        moon_sign: moonSign,
-        ascendant: ascendant,
-        planets,
-        houses,
-        predictions,
-        birth_coordinates: {
-          latitude: birthData.lat,
-          longitude: birthData.lon,
-          timezone: birthData.tzone
-        }
-      };
-
-      console.log('Generated Kundali data successfully with AstroAPI integration');
-      return new Response(JSON.stringify(kundaliData), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
 
     } catch (apiError) {
-      console.error('Error with AstroAPI calls:', apiError);
-      
-      // Fallback to enhanced mock data if API fails
+      console.error('Network error with AstroAPI calls:', apiError);
+    }
+
+    // Process the API responses
+    let sunSign, moonSign, ascendant, planets, houses;
+
+    if (apiSuccess && astroDetailsData) {
+      console.log('Using real AstroAPI data for signs');
+      sunSign = astroDetailsData.sun_sign || 'Aries';
+      moonSign = astroDetailsData.moon_sign || 'Aries';
+      ascendant = astroDetailsData.ascendant || 'Aries';
+    } else {
+      console.log('Using fallback calculation for signs');
       const zodiacSigns = [
         'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
         'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
       ];
-
-      const sunSignIndex = Math.floor((month - 1) % 12);
-      const moonSignIndex = (sunSignIndex + Math.floor(day / 10)) % 12;
-      const ascendantIndex = (sunSignIndex + Math.floor(hour / 4)) % 12;
-
-      const fallbackData = {
-        name,
-        date,
-        time,
-        place,
-        sun_sign: zodiacSigns[sunSignIndex],
-        moon_sign: zodiacSigns[moonSignIndex],
-        ascendant: zodiacSigns[ascendantIndex],
-        planets: {
-          sun: `${zodiacSigns[sunSignIndex]} 15°`,
-          moon: `${zodiacSigns[moonSignIndex]} 20°`,
-          mars: `${zodiacSigns[(sunSignIndex + 2) % 12]} 10°`,
-          mercury: `${zodiacSigns[(sunSignIndex + 1) % 12]} 25°`,
-          jupiter: `${zodiacSigns[(sunSignIndex + 4) % 12]} 8°`,
-          venus: `${zodiacSigns[(sunSignIndex + 3) % 12]} 18°`,
-          saturn: `${zodiacSigns[(sunSignIndex + 8) % 12]} 12°`,
-          rahu: `${zodiacSigns[(sunSignIndex + 6) % 12]} 22°`,
-          ketu: `${zodiacSigns[(sunSignIndex + 0) % 12]} 22°`
-        },
-        houses: {},
-        predictions: {
-          career: "Your career shows strong potential for growth and leadership opportunities.",
-          health: "Maintain balance through regular exercise and stress management.",
-          relationships: "Harmony and understanding will strengthen your personal connections.",
-          finance: "Financial stability through wise planning and conservative investments."
-        }
-      };
-
-      // Add houses for fallback
-      for (let i = 1; i <= 12; i++) {
-        fallbackData.houses[`${i}${getOrdinalSuffix(i)} House (${getHouseMeaning(i)})`] = zodiacSigns[(ascendantIndex + i - 1) % 12];
-      }
-
-      return new Response(JSON.stringify(fallbackData), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      const sunSignIndex = Math.floor((month - 1 + (day > 20 ? 1 : 0)) % 12);
+      sunSign = zodiacSigns[sunSignIndex];
+      moonSign = zodiacSigns[(sunSignIndex + Math.floor(hour / 2)) % 12];
+      ascendant = zodiacSigns[(sunSignIndex + Math.floor(hour / 4)) % 12];
     }
+
+    if (apiSuccess && planetsData && planetsData.length > 0) {
+      console.log('Using real AstroAPI data for planets');
+      planets = {};
+      planetsData.forEach((planet: any) => {
+        if (planet.name && planet.sign && planet.degree !== undefined) {
+          planets[planet.name.toLowerCase()] = `${planet.sign} ${Math.floor(planet.degree)}°`;
+        }
+      });
+      console.log('Processed planets:', Object.keys(planets));
+    } else {
+      console.log('Using fallback calculation for planets');
+      const zodiacSigns = [
+        'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
+        'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
+      ];
+      const sunSignIndex = Math.floor((month - 1) % 12);
+      planets = {
+        sun: `${zodiacSigns[sunSignIndex]} ${Math.floor(Math.random() * 30)}°`,
+        moon: `${zodiacSigns[(sunSignIndex + 2) % 12]} ${Math.floor(Math.random() * 30)}°`,
+        mars: `${zodiacSigns[(sunSignIndex + 3) % 12]} ${Math.floor(Math.random() * 30)}°`,
+        mercury: `${zodiacSigns[(sunSignIndex + 1) % 12]} ${Math.floor(Math.random() * 30)}°`,
+        jupiter: `${zodiacSigns[(sunSignIndex + 4) % 12]} ${Math.floor(Math.random() * 30)}°`,
+        venus: `${zodiacSigns[(sunSignIndex + 5) % 12]} ${Math.floor(Math.random() * 30)}°`,
+        saturn: `${zodiacSigns[(sunSignIndex + 8) % 12]} ${Math.floor(Math.random() * 30)}°`,
+        rahu: `${zodiacSigns[(sunSignIndex + 6) % 12]} ${Math.floor(Math.random() * 30)}°`,
+        ketu: `${zodiacSigns[(sunSignIndex + 0) % 12]} ${Math.floor(Math.random() * 30)}°`
+      };
+    }
+
+    if (apiSuccess && birthChartData && birthChartData.chart) {
+      console.log('Using real AstroAPI data for houses');
+      houses = {};
+      for (let i = 1; i <= 12; i++) {
+        const houseData = birthChartData.chart[i];
+        if (houseData && houseData.sign) {
+          houses[`${i}${getOrdinalSuffix(i)} House (${getHouseMeaning(i)})`] = houseData.sign;
+        }
+      }
+      console.log('Processed houses:', Object.keys(houses).length);
+    } else {
+      console.log('Using fallback calculation for houses');
+      const zodiacSigns = [
+        'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
+        'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'
+      ];
+      const ascendantIndex = zodiacSigns.indexOf(ascendant);
+      houses = {};
+      for (let i = 1; i <= 12; i++) {
+        houses[`${i}${getOrdinalSuffix(i)} House (${getHouseMeaning(i)})`] = zodiacSigns[(ascendantIndex + i - 1) % 12];
+      }
+    }
+
+    // Generate predictions based on the astrological data
+    const predictions = {
+      career: generateCareerPrediction(planets.sun, planets.jupiter, houses['10th House (Career/Karma)']),
+      health: generateHealthPrediction(planets.mars, houses['6th House (Health/Enemies)']),
+      relationships: generateRelationshipPrediction(planets.venus, houses['7th House (Marriage/Partnership)']),
+      finance: generateFinancePrediction(planets.jupiter, houses['2nd House (Wealth/Family)'])
+    };
+
+    const kundaliData = {
+      name,
+      date,
+      time,
+      place,
+      sun_sign: sunSign,
+      moon_sign: moonSign,
+      ascendant: ascendant,
+      planets,
+      houses,
+      predictions,
+      birth_coordinates: {
+        latitude: lat,
+        longitude: lon,
+        timezone: tzone
+      },
+      api_success: apiSuccess // Add this to track if real API data was used
+    };
+
+    console.log(`Kundali generated successfully. API success: ${apiSuccess}`);
+    return new Response(JSON.stringify(kundaliData), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
 
   } catch (error) {
     console.error('Error in generate-kundali function:', error);
     return new Response(
-      JSON.stringify({ error: 'Failed to generate Kundali' }),
+      JSON.stringify({ error: 'Failed to generate Kundali', details: error.message }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
