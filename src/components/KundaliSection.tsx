@@ -4,7 +4,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from '@/hooks/use-toast';
 
 interface KundaliData {
   name: string;
@@ -26,6 +28,15 @@ interface KundaliData {
     latitude: number;
     longitude: number;
     timezone: number;
+  };
+  api_success?: boolean;
+  geocoding_success?: boolean;
+  data_source?: string;
+  api_errors?: string[];
+  debug_info?: {
+    auth_methods_tried: number;
+    geocoding_used: string;
+    coordinates_source: string;
   };
 }
 
@@ -58,9 +69,30 @@ const KundaliSection = () => {
       if (error) throw error;
       
       setKundaliData(data);
+      
+      // Show toast notification about data source
+      if (data.api_success) {
+        toast({
+          title: "✨ Live Astronomical Data",
+          description: "Your Kundali uses real-time planetary positions from AstroAPI.dev",
+          duration: 5000,
+        });
+      } else {
+        toast({
+          title: "📊 Calculated Approximations",
+          description: "Using mathematical calculations based on your birth details",
+          variant: "destructive",
+          duration: 5000,
+        });
+      }
     } catch (err) {
       console.error('Error generating Kundali:', err);
       setError('Failed to generate Kundali. Please check your details and try again.');
+      toast({
+        title: "Error",
+        description: "Failed to generate Kundali. Please try again.",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -147,10 +179,22 @@ const KundaliSection = () => {
           {/* Kundali Results */}
           <Card className="glass border-cosmic-amber/30">
             <CardHeader>
-              <CardTitle>Your Kundali</CardTitle>
+              <CardTitle className="flex items-center justify-between">
+                Your Kundali
+                {kundaliData && (
+                  <Badge variant={kundaliData.api_success ? "default" : "secondary"}>
+                    {kundaliData.api_success ? "Live Data" : "Calculated"}
+                  </Badge>
+                )}
+              </CardTitle>
               <CardDescription>
                 {kundaliData ? 'Your personalized Vedic birth chart analysis' : 'Fill in your details to see your Kundali'}
               </CardDescription>
+              {kundaliData?.data_source && (
+                <div className="text-xs text-muted-foreground">
+                  Data Source: {kundaliData.data_source}
+                </div>
+              )}
             </CardHeader>
             <CardContent>
               {loading && (
@@ -173,6 +217,12 @@ const KundaliSection = () => {
                     <h3 className="text-xl font-semibold">{kundaliData.name}</h3>
                     <p className="text-cosmic-amber">{kundaliData.date} • {kundaliData.time}</p>
                     <p className="text-muted-foreground">{kundaliData.place}</p>
+                    {kundaliData.birth_coordinates && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {kundaliData.birth_coordinates.latitude.toFixed(4)}°N, {kundaliData.birth_coordinates.longitude.toFixed(4)}°E
+                        {kundaliData.geocoding_success && " (Geocoded)"}
+                      </p>
+                    )}
                   </div>
 
                   {/* Main Signs */}
@@ -238,6 +288,28 @@ const KundaliSection = () => {
                           <h5 className="font-medium text-green-400 mb-1">Finance</h5>
                           <p className="text-sm text-muted-foreground">{kundaliData.predictions.finance}</p>
                         </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Debug Info for Development */}
+                  {kundaliData.debug_info && !kundaliData.api_success && (
+                    <div className="mt-4 p-3 bg-muted/50 rounded-lg">
+                      <h5 className="text-sm font-medium mb-2">Debug Information</h5>
+                      <div className="text-xs text-muted-foreground space-y-1">
+                        <p>Authentication methods tried: {kundaliData.debug_info.auth_methods_tried}</p>
+                        <p>Geocoding service: {kundaliData.debug_info.geocoding_used}</p>
+                        <p>Coordinates: {kundaliData.debug_info.coordinates_source}</p>
+                        {kundaliData.api_errors && kundaliData.api_errors.length > 0 && (
+                          <details className="mt-2">
+                            <summary className="cursor-pointer">API Errors</summary>
+                            <div className="mt-1 space-y-1">
+                              {kundaliData.api_errors.map((error, index) => (
+                                <p key={index} className="text-red-400">{error}</p>
+                              ))}
+                            </div>
+                          </details>
+                        )}
                       </div>
                     </div>
                   )}

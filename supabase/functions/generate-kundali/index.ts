@@ -38,6 +38,7 @@ serve(async (req) => {
     let lon = 77.1025;
     let tzone = 5.5; // Default to IST
     let geocodingSuccess = false;
+    let geocodedPlace = place;
 
     try {
       console.log('Attempting to geocode place:', place);
@@ -49,23 +50,30 @@ serve(async (req) => {
       
       if (geocodeResponse.ok) {
         const geocodeData = await geocodeResponse.json();
-        console.log('Geocoding response data:', geocodeData);
+        console.log('Geocoding response:', { 
+          status: geocodeData.status, 
+          total_results: geocodeData.total_results,
+          results_count: geocodeData.results?.length || 0 
+        });
         
         if (geocodeData.results && geocodeData.results.length > 0) {
           const result = geocodeData.results[0];
           lat = result.geometry.lat;
           lon = result.geometry.lng;
+          geocodedPlace = result.formatted;
           
           // Calculate timezone offset based on coordinates
           if (result.annotations && result.annotations.timezone) {
             tzone = result.annotations.timezone.offset_sec / 3600;
+            console.log('Timezone from geocoding:', tzone);
           } else {
             // Rough timezone estimation based on longitude
             tzone = Math.round(lon / 15);
+            console.log('Estimated timezone from longitude:', tzone);
           }
           
           geocodingSuccess = true;
-          console.log('Successfully geocoded coordinates:', { lat, lon, tzone, place: result.formatted });
+          console.log('Successfully geocoded:', { lat, lon, tzone, formatted: result.formatted });
         } else {
           console.log('No geocoding results found for:', place);
         }
@@ -93,14 +101,36 @@ serve(async (req) => {
 
     // Test different authentication methods for AstroAPI
     const authMethods = [
-      { 'Authorization': `Bearer ${ASTRO_API_TOKEN}`, 'Content-Type': 'application/json' },
-      { 'Authorization': `Basic ${btoa(ASTRO_API_TOKEN + ':')`, 'Content-Type': 'application/json' },
-      { 'X-API-Key': ASTRO_API_TOKEN, 'Content-Type': 'application/json' },
-      { 'Content-Type': 'application/json', 'api_key': ASTRO_API_TOKEN }
+      // Basic authentication with username:password format
+      { 
+        'Authorization': `Basic ${btoa(ASTRO_API_TOKEN + ':' + ASTRO_API_TOKEN)}`, 
+        'Content-Type': 'application/json' 
+      },
+      // Bearer token
+      { 
+        'Authorization': `Bearer ${ASTRO_API_TOKEN}`, 
+        'Content-Type': 'application/json' 
+      },
+      // API key in header
+      { 
+        'X-API-Key': ASTRO_API_TOKEN, 
+        'Content-Type': 'application/json' 
+      },
+      // User ID and API key (common pattern for astrology APIs)
+      { 
+        'Authorization': `Basic ${btoa('user_id:' + ASTRO_API_TOKEN)}`, 
+        'Content-Type': 'application/json' 
+      },
+      // Token without prefix
+      { 
+        'Authorization': ASTRO_API_TOKEN, 
+        'Content-Type': 'application/json' 
+      }
     ];
 
     let apiSuccess = false;
     let planetsData, birthChartData, astroDetailsData;
+    let apiErrors = [];
 
     // Try different authentication methods
     for (let i = 0; i < authMethods.length && !apiSuccess; i++) {
@@ -108,70 +138,74 @@ serve(async (req) => {
       console.log(`Trying authentication method ${i + 1}:`, Object.keys(authHeaders));
 
       try {
-        // Get planetary positions from AstroAPI
-        console.log('Fetching planetary positions...');
+        // Test with planets endpoint first
+        console.log('Testing planets endpoint...');
         const planetsResponse = await fetch(`${ASTRO_API_BASE_URL}/planets`, {
           method: 'POST',
           headers: authHeaders,
           body: JSON.stringify(birthData)
         });
 
-        console.log('Planets API response status:', planetsResponse.status);
+        console.log(`Planets API response status (method ${i + 1}):`, planetsResponse.status);
         
         if (planetsResponse.ok) {
-          planetsData = await planetsResponse.json();
-          console.log('Planets data received successfully with auth method', i + 1);
+          const responseData = await planetsResponse.json();
+          console.log(`Auth method ${i + 1} SUCCESS - Planets data structure:`, {
+            isArray: Array.isArray(responseData),
+            length: responseData?.length || 'N/A',
+            firstItem: responseData?.[0] ? Object.keys(responseData[0]) : 'N/A'
+          });
+          
+          planetsData = responseData;
           apiSuccess = true;
+          
+          // Now get additional data with the working auth method
+          try {
+            console.log('Fetching birth chart data...');
+            const birthChartResponse = await fetch(`${ASTRO_API_BASE_URL}/horo_chart/D1`, {
+              method: 'POST',
+              headers: authHeaders,
+              body: JSON.stringify(birthData)
+            });
+
+            if (birthChartResponse.ok) {
+              birthChartData = await birthChartResponse.json();
+              console.log('Birth chart data received:', Object.keys(birthChartData || {}));
+            } else {
+              console.error('Birth chart API failed:', birthChartResponse.status);
+            }
+
+            console.log('Fetching astro details...');
+            const astroDetailsResponse = await fetch(`${ASTRO_API_BASE_URL}/astro_details`, {
+              method: 'POST',
+              headers: authHeaders,
+              body: JSON.stringify(birthData)
+            });
+
+            if (astroDetailsResponse.ok) {
+              astroDetailsData = await astroDetailsResponse.json();
+              console.log('Astro details received:', Object.keys(astroDetailsData || {}));
+            } else {
+              console.error('Astro details API failed:', astroDetailsResponse.status);
+            }
+          } catch (additionalApiError) {
+            console.error('Error fetching additional API data:', additionalApiError);
+          }
           break;
         } else {
           const errorText = await planetsResponse.text();
-          console.error(`Auth method ${i + 1} failed for planets:`, planetsResponse.status, errorText);
+          const errorInfo = `Method ${i + 1}: ${planetsResponse.status} - ${errorText}`;
+          apiErrors.push(errorInfo);
+          console.error(errorInfo);
         }
       } catch (authError) {
-        console.error(`Auth method ${i + 1} threw error:`, authError);
+        const errorInfo = `Method ${i + 1} threw error: ${authError.message}`;
+        apiErrors.push(errorInfo);
+        console.error(errorInfo);
       }
     }
 
-    // If we found a working auth method, get the rest of the data
-    if (apiSuccess) {
-      const workingAuthHeaders = authMethods.find((_, index) => index < authMethods.length);
-      
-      try {
-        // Get birth chart data
-        console.log('Fetching birth chart data...');
-        const birthChartResponse = await fetch(`${ASTRO_API_BASE_URL}/horo_chart/D1`, {
-          method: 'POST',
-          headers: workingAuthHeaders,
-          body: JSON.stringify(birthData)
-        });
-
-        if (birthChartResponse.ok) {
-          birthChartData = await birthChartResponse.json();
-          console.log('Birth chart data received successfully');
-        } else {
-          console.error('Birth chart API failed:', birthChartResponse.status);
-        }
-
-        // Get basic astro details
-        console.log('Fetching astro details...');
-        const astroDetailsResponse = await fetch(`${ASTRO_API_BASE_URL}/astro_details`, {
-          method: 'POST',
-          headers: workingAuthHeaders,
-          body: JSON.stringify(birthData)
-        });
-
-        if (astroDetailsResponse.ok) {
-          astroDetailsData = await astroDetailsResponse.json();
-          console.log('Astro details received successfully');
-        } else {
-          console.error('Astro details API failed:', astroDetailsResponse.status);
-        }
-      } catch (additionalApiError) {
-        console.error('Error fetching additional API data:', additionalApiError);
-      }
-    }
-
-    // Process the API responses
+    // Process the API responses or generate fallback data
     let sunSign, moonSign, ascendant, planets, houses;
 
     if (apiSuccess && astroDetailsData) {
@@ -191,12 +225,13 @@ serve(async (req) => {
       ascendant = zodiacSigns[(sunSignIndex + Math.floor(hour / 4)) % 12];
     }
 
-    if (apiSuccess && planetsData && planetsData.length > 0) {
-      console.log('Using real AstroAPI data for planets');
+    if (apiSuccess && planetsData && Array.isArray(planetsData) && planetsData.length > 0) {
+      console.log('Processing real AstroAPI planets data');
       planets = {};
       planetsData.forEach((planet: any) => {
         if (planet.name && planet.sign && planet.degree !== undefined) {
-          planets[planet.name.toLowerCase()] = `${planet.sign} ${Math.floor(planet.degree)}°`;
+          const planetName = planet.name.toLowerCase().replace(' ', '_');
+          planets[planetName] = `${planet.sign} ${Math.floor(planet.degree)}°`;
         }
       });
       console.log('Processed planets:', Object.keys(planets));
@@ -221,7 +256,7 @@ serve(async (req) => {
     }
 
     if (apiSuccess && birthChartData && birthChartData.chart) {
-      console.log('Using real AstroAPI data for houses');
+      console.log('Processing real AstroAPI houses data');
       houses = {};
       for (let i = 1; i <= 12; i++) {
         const houseData = birthChartData.chart[i];
@@ -255,7 +290,7 @@ serve(async (req) => {
       name,
       date,
       time,
-      place,
+      place: geocodedPlace,
       sun_sign: sunSign,
       moon_sign: moonSign,
       ascendant: ascendant,
@@ -269,10 +304,18 @@ serve(async (req) => {
       },
       api_success: apiSuccess,
       geocoding_success: geocodingSuccess,
-      data_source: apiSuccess ? 'AstroAPI.dev' : 'Fallback calculations'
+      data_source: apiSuccess ? 'AstroAPI.dev (Live Data)' : 'Calculated Approximations',
+      api_errors: apiSuccess ? [] : apiErrors,
+      debug_info: {
+        auth_methods_tried: authMethods.length,
+        geocoding_used: OPENCAGE_API_KEY ? 'OpenCage' : 'None',
+        coordinates_source: geocodingSuccess ? 'Geocoded' : 'Default (Delhi)'
+      }
     };
 
     console.log(`Kundali generated successfully. API success: ${apiSuccess}, Geocoding success: ${geocodingSuccess}`);
+    console.log('Final data source:', kundaliData.data_source);
+    
     return new Response(JSON.stringify(kundaliData), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
@@ -280,7 +323,11 @@ serve(async (req) => {
   } catch (error) {
     console.error('Error in generate-kundali function:', error);
     return new Response(
-      JSON.stringify({ error: 'Failed to generate Kundali', details: error.message }),
+      JSON.stringify({ 
+        error: 'Failed to generate Kundali', 
+        details: error.message,
+        stack: error.stack 
+      }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
