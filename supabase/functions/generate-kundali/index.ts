@@ -45,15 +45,9 @@ serve(async (req) => {
         `https://api.opencagedata.com/geocode/v1/json?q=${encodeURIComponent(place)}&key=${OPENCAGE_API_KEY}&limit=1`
       );
       
-      console.log('Geocoding API response status:', geocodeResponse.status);
-      
       if (geocodeResponse.ok) {
         const geocodeData = await geocodeResponse.json();
-        console.log('Geocoding response:', { 
-          status: geocodeData.status, 
-          total_results: geocodeData.total_results,
-          results_count: geocodeData.results?.length || 0 
-        });
+        console.log('Geocoding response status:', geocodeData.status);
         
         if (geocodeData.results && geocodeData.results.length > 0) {
           const result = geocodeData.results[0];
@@ -73,20 +67,14 @@ serve(async (req) => {
           
           geocodingSuccess = true;
           console.log('Successfully geocoded:', { lat, lon, tzone, formatted: result.formatted });
-        } else {
-          console.log('No geocoding results found for:', place);
         }
-      } else {
-        const errorText = await geocodeResponse.text();
-        console.error('Geocoding API error:', geocodeResponse.status, errorText);
       }
     } catch (geocodeError) {
       console.error('Geocoding failed with error:', geocodeError);
     }
 
-    // Prepare birth data for AstroAPI.dev
+    // Prepare birth data for AstroAPI.dev according to their documentation
     const birthData = {
-      name: name,
       date: `${day}/${month}/${year}`,
       time: `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`,
       latitude: lat,
@@ -111,7 +99,7 @@ serve(async (req) => {
     let apiErrors = [];
 
     try {
-      // Get horoscope data
+      // Get horoscope data from AstroAPI.dev
       console.log('Fetching horoscope data from AstroAPI.dev...');
       const horoscopeResponse = await fetch(`${ASTRO_API_BASE_URL}/horoscope`, {
         method: 'POST',
@@ -123,9 +111,9 @@ serve(async (req) => {
       
       if (horoscopeResponse.ok) {
         horoscopeData = await horoscopeResponse.json();
-        console.log('Horoscope API response:', horoscopeData);
+        console.log('Horoscope API response:', JSON.stringify(horoscopeData, null, 2));
         
-        if (horoscopeData && horoscopeData.status === 'success') {
+        if (horoscopeData && horoscopeData.status === 'success' && horoscopeData.data) {
           apiSuccess = true;
           
           // Try to get additional planetary data
@@ -139,7 +127,7 @@ serve(async (req) => {
 
             if (planetsResponse.ok) {
               const planetsResponseData = await planetsResponse.json();
-              console.log('Planets API response:', planetsResponseData);
+              console.log('Planets API response:', JSON.stringify(planetsResponseData, null, 2));
               if (planetsResponseData && planetsResponseData.status === 'success') {
                 planetsData = planetsResponseData.data;
               }
@@ -154,13 +142,14 @@ serve(async (req) => {
 
             if (housesResponse.ok) {
               const housesResponseData = await housesResponse.json();
-              console.log('Houses API response:', housesResponseData);
+              console.log('Houses API response:', JSON.stringify(housesResponseData, null, 2));
               if (housesResponseData && housesResponseData.status === 'success') {
                 housesData = housesResponseData.data;
               }
             }
           } catch (additionalApiError) {
             console.error('Error fetching additional API data:', additionalApiError);
+            apiErrors.push(`Additional data error: ${additionalApiError.message}`);
           }
         } else {
           const errorInfo = `API returned error: ${horoscopeData?.message || 'Unknown error'}`;
@@ -183,29 +172,36 @@ serve(async (req) => {
     let sunSign, moonSign, ascendant, planets, houses;
 
     if (apiSuccess && horoscopeData?.data) {
-      console.log('Using real AstroAPI.dev data');
+      console.log('Processing real AstroAPI.dev data');
       
-      // Extract signs from AstroAPI.dev response
+      // Extract signs from AstroAPI.dev response structure
       const data = horoscopeData.data;
-      sunSign = data.sun_sign || calculateSunSign(month, day);
-      moonSign = data.moon_sign || calculateMoonSign(month, day, hour);
-      ascendant = data.ascendant_sign || calculateAscendant(month, day, hour);
       
-      // Process planets data
+      // Extract sun sign, moon sign, and ascendant from the API response
+      sunSign = data.sun_sign || data.rashi || calculateSunSign(month, day);
+      moonSign = data.moon_sign || data.janma_rashi || calculateMoonSign(month, day, hour);
+      ascendant = data.ascendant_sign || data.lagna || calculateAscendant(month, day, hour);
+      
+      console.log('Extracted signs from API:', { sunSign, moonSign, ascendant });
+      
+      // Process planets data from API
       if (planetsData && Array.isArray(planetsData)) {
         planets = {};
         planetsData.forEach((planet: any) => {
-          if (planet.name && planet.sign && planet.degree !== undefined) {
-            const planetName = planet.name.toLowerCase().replace(' ', '_');
-            planets[planetName] = `${planet.sign} ${Math.floor(planet.degree)}°`;
+          if (planet.name && planet.sign) {
+            const planetName = planet.name.toLowerCase().replace(/\s+/g, '_');
+            const degree = planet.degree ? Math.floor(planet.degree) : 0;
+            planets[planetName] = `${planet.sign} ${degree}°`;
           }
         });
-        console.log('Processed planets from API:', Object.keys(planets));
+        console.log('Processed planets from API:', planets);
       } else {
+        // Fallback to calculated positions if API planets data is not available
         planets = calculatePlanetaryPositions(month, day, hour);
+        console.log('Using calculated planetary positions');
       }
       
-      // Process houses data
+      // Process houses data from API
       if (housesData && Array.isArray(housesData)) {
         houses = {};
         housesData.forEach((house: any, index: number) => {
@@ -214,25 +210,27 @@ serve(async (req) => {
             houses[`${houseNum}${getOrdinalSuffix(houseNum)} House (${getHouseMeaning(houseNum)})`] = house.sign;
           }
         });
-        console.log('Processed houses from API:', Object.keys(houses).length);
+        console.log('Processed houses from API:', Object.keys(houses).length, 'houses');
       } else {
-        houses = calculateHousePositions(sunSign);
+        // Fallback to calculated houses if API houses data is not available
+        houses = calculateHousePositions(ascendant);
+        console.log('Using calculated house positions');
       }
     } else {
-      console.log('Using calculated signs based on birth data');
+      console.log('Using calculated signs and positions (API failed or no data)');
       sunSign = calculateSunSign(month, day);
       moonSign = calculateMoonSign(month, day, hour);
       ascendant = calculateAscendant(month, day, hour);
       planets = calculatePlanetaryPositions(month, day, hour);
-      houses = calculateHousePositions(sunSign);
+      houses = calculateHousePositions(ascendant);
     }
 
     // Generate predictions based on the astrological data
     const predictions = {
-      career: generateCareerPrediction(planets.sun, planets.jupiter, houses['10th House (Career/Karma)']),
-      health: generateHealthPrediction(planets.mars, houses['6th House (Health/Enemies)']),
-      relationships: generateRelationshipPrediction(planets.venus, houses['7th House (Marriage/Partnership)']),
-      finance: generateFinancePrediction(planets.jupiter, houses['2nd House (Wealth/Family)'])
+      career: generateCareerPrediction(planets.sun || planets.Sun, planets.jupiter || planets.Jupiter, houses['10th House (Career/Karma)']),
+      health: generateHealthPrediction(planets.mars || planets.Mars, houses['6th House (Health/Enemies)']),
+      relationships: generateRelationshipPrediction(planets.venus || planets.Venus, houses['7th House (Marriage/Partnership)']),
+      finance: generateFinancePrediction(planets.jupiter || planets.Jupiter, houses['2nd House (Wealth/Family)'])
     };
 
     const kundaliData = {
@@ -253,19 +251,21 @@ serve(async (req) => {
       },
       api_success: apiSuccess,
       geocoding_success: geocodingSuccess,
-      data_source: apiSuccess ? 'AstroAPI.dev (Live Data)' : 'Calculated Approximations',
+      data_source: apiSuccess ? 'AstroAPI.dev (Live Vedic Data)' : 'Calculated Approximations',
       api_errors: apiErrors,
       debug_info: {
         auth_method_used: 'Bearer Token',
         geocoding_used: OPENCAGE_API_KEY ? 'OpenCage' : 'None',
         coordinates_source: geocodingSuccess ? 'Geocoded' : 'Default (Delhi)',
-        api_endpoint: `${ASTRO_API_BASE_URL}/horoscope`
+        api_endpoint: `${ASTRO_API_BASE_URL}/horoscope`,
+        api_response_structure: apiSuccess ? 'Valid' : 'Invalid or Missing'
       }
     };
 
     console.log(`Kundali generated successfully. API success: ${apiSuccess}, Geocoding success: ${geocodingSuccess}`);
     console.log('Final data source:', kundaliData.data_source);
     console.log('Final signs:', { sunSign, moonSign, ascendant });
+    console.log('Final planets keys:', Object.keys(planets));
     
     return new Response(JSON.stringify(kundaliData), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
