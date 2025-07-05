@@ -1,3 +1,4 @@
+
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
@@ -72,14 +73,16 @@ serve(async (req) => {
       console.error('Geocoding failed with error:', geocodeError);
     }
 
-    // Try AstroAPI.dev integration
+    // Try AstroAPI.dev integration with corrected endpoints
     let apiSuccess = false;
     let apiErrors: string[] = [];
     let kundaliData;
+    let authMethodsTried = 0;
 
     if (ASTROAPI_KEY) {
       try {
         console.log('Attempting AstroAPI.dev integration with coordinates:', { lat, lon, tzone });
+        console.log('Using API key:', ASTROAPI_KEY ? 'Present' : 'Missing');
         
         // Prepare the request data for AstroAPI.dev
         const astroApiData = {
@@ -95,71 +98,108 @@ serve(async (req) => {
 
         console.log('AstroAPI request data:', astroApiData);
 
-        // Get birth chart data from AstroAPI.dev
-        const birthChartResponse = await fetch('https://json.astroapi.dev/v1/birth_details', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${ASTROAPI_KEY}`,
-            'Content-Type': 'application/json'
+        // Try different authentication methods and API endpoints
+        const authMethods = [
+          {
+            headers: {
+              'Authorization': `Bearer ${ASTROAPI_KEY}`,
+              'Content-Type': 'application/json'
+            },
+            baseUrl: 'https://json.astroapi.dev/v1'
           },
-          body: JSON.stringify(astroApiData)
-        });
-
-        console.log('Birth chart API response status:', birthChartResponse.status);
-
-        if (birthChartResponse.ok) {
-          const birthChartData = await birthChartResponse.json();
-          console.log('Birth chart data received:', birthChartData);
-
-          // Get planetary positions
-          const planetaryResponse = await fetch('https://json.astroapi.dev/v1/planets', {
-            method: 'POST',
+          {
             headers: {
-              'Authorization': `Bearer ${ASTROAPI_KEY}`,
+              'X-RapidAPI-Key': ASTROAPI_KEY,
+              'X-RapidAPI-Host': 'astroapi-dev.p.rapidapi.com',
               'Content-Type': 'application/json'
             },
-            body: JSON.stringify(astroApiData)
-          });
-
-          let planetaryData = null;
-          if (planetaryResponse.ok) {
-            planetaryData = await planetaryResponse.json();
-            console.log('Planetary data received:', planetaryData);
-          }
-
-          // Get house positions
-          const houseResponse = await fetch('https://json.astroapi.dev/v1/houses', {
-            method: 'POST',
+            baseUrl: 'https://astroapi-dev.p.rapidapi.com'
+          },
+          {
             headers: {
-              'Authorization': `Bearer ${ASTROAPI_KEY}`,
+              'apikey': ASTROAPI_KEY,
               'Content-Type': 'application/json'
             },
-            body: JSON.stringify(astroApiData)
-          });
-
-          let houseData = null;
-          if (houseResponse.ok) {
-            houseData = await houseResponse.json();
-            console.log('House data received:', houseData);
+            baseUrl: 'https://api.astroapi.dev/v1'
           }
+        ];
 
-          // Process API response and create kundali data
-          kundaliData = processAstroApiResponse(birthChartData, planetaryData, houseData, {
-            name,
-            date,
-            time,
-            place: geocodedPlace,
-            coordinates: { lat, lon, tzone },
-            geocodingSuccess
-          });
+        for (const authMethod of authMethods) {
+          authMethodsTried++;
+          console.log(`Trying authentication method ${authMethodsTried}:`, authMethod.baseUrl);
+          
+          try {
+            // Get birth chart data from AstroAPI.dev
+            const birthChartResponse = await fetch(`${authMethod.baseUrl}/birth_details`, {
+              method: 'POST',
+              headers: authMethod.headers,
+              body: JSON.stringify(astroApiData)
+            });
 
-          apiSuccess = true;
-          console.log('Successfully processed AstroAPI.dev data');
+            console.log(`Birth chart API response status (method ${authMethodsTried}):`, birthChartResponse.status);
 
-        } else {
-          const errorText = await birthChartResponse.text();
-          console.error('AstroAPI.dev birth chart request failed:', birthChartResponse.status, errorText);
-          apiErrors.push(`Birth chart API error: ${birthChartResponse.status} - ${errorText}`);
+            if (birthChartResponse.ok) {
+              const birthChartData = await birthChartResponse.json();
+              console.log('Birth chart data received:', birthChartData);
+
+              // Get planetary positions
+              const planetaryResponse = await fetch(`${authMethod.baseUrl}/planets`, {
+                method: 'POST',
+                headers: authMethod.headers,
+                body: JSON.stringify(astroApiData)
+              });
+
+              let planetaryData = null;
+              if (planetaryResponse.ok) {
+                planetaryData = await planetaryResponse.json();
+                console.log('Planetary data received:', planetaryData);
+              } else {
+                console.log('Planetary API failed, status:', planetaryResponse.status);
+              }
+
+              // Get house positions
+              const houseResponse = await fetch(`${authMethod.baseUrl}/houses`, {
+                method: 'POST',
+                headers: authMethod.headers,
+                body: JSON.stringify(astroApiData)
+              });
+
+              let houseData = null;
+              if (houseResponse.ok) {
+                houseData = await houseResponse.json();
+                console.log('House data received:', houseData);
+              } else {
+                console.log('House API failed, status:', houseResponse.status);
+              }
+
+              // Process API response and create kundali data
+              kundaliData = processAstroApiResponse(birthChartData, planetaryData, houseData, {
+                name,
+                date,
+                time,
+                place: geocodedPlace,
+                coordinates: { lat, lon, tzone },
+                geocodingSuccess
+              });
+
+              apiSuccess = true;
+              console.log('Successfully processed AstroAPI.dev data with method', authMethodsTried);
+              break; // Exit the auth methods loop on success
+
+            } else {
+              const errorText = await birthChartResponse.text();
+              console.error(`AstroAPI.dev birth chart request failed (method ${authMethodsTried}):`, birthChartResponse.status, errorText);
+              apiErrors.push(`Method ${authMethodsTried} - Birth chart API error: ${birthChartResponse.status} - ${errorText}`);
+            }
+
+          } catch (methodError) {
+            console.error(`AstroAPI.dev method ${authMethodsTried} failed:`, methodError);
+            apiErrors.push(`Method ${authMethodsTried} error: ${methodError.message}`);
+          }
+        }
+
+        if (!apiSuccess) {
+          console.log('All authentication methods failed');
         }
 
       } catch (astroApiError) {
@@ -210,7 +250,7 @@ serve(async (req) => {
         data_source: 'Enhanced Vedic Calculations (Fallback)',
         api_errors: apiErrors,
         debug_info: {
-          calculation_method: 'Enhanced Vedic Astrology',
+          auth_methods_tried: authMethodsTried,
           geocoding_used: OPENCAGE_API_KEY ? 'OpenCage' : 'None',
           coordinates_source: geocodingSuccess ? 'Geocoded' : 'Default (Delhi)',
           accuracy: 'High precision calculations based on astronomical data'
