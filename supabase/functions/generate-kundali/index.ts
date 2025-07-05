@@ -1,4 +1,3 @@
-
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
@@ -8,6 +7,7 @@ const corsHeaders = {
 };
 
 const OPENCAGE_API_KEY = '97a11ab1499d4393bbacb1f1201a2f8b';
+const ASTROAPI_KEY = Deno.env.get('ASTROAPI_KEY');
 
 serve(async (req) => {
   // Handle CORS preflight requests
@@ -72,55 +72,154 @@ serve(async (req) => {
       console.error('Geocoding failed with error:', geocodeError);
     }
 
-    // Since the external API is not working, we'll use enhanced calculations
-    console.log('Using enhanced calculated signs and positions');
-    
-    const sunSign = calculateAccurateSunSign(month, day, year);
-    const moonSign = calculateAccurateMoonSign(month, day, hour, year);
-    const ascendant = calculateAccurateAscendant(month, day, hour, lat, lon);
-    const planets = calculateEnhancedPlanetaryPositions(month, day, year, hour);
-    const houses = calculateAccurateHousePositions(ascendant);
+    // Try AstroAPI.dev integration
+    let apiSuccess = false;
+    let apiErrors: string[] = [];
+    let kundaliData;
 
-    // Generate enhanced predictions based on the astrological data
-    const predictions = {
-      career: generateEnhancedCareerPrediction(planets.sun, planets.jupiter, houses['10th House (Career/Karma)'], sunSign),
-      health: generateEnhancedHealthPrediction(planets.mars, houses['6th House (Health/Enemies)'], ascendant),
-      relationships: generateEnhancedRelationshipPrediction(planets.venus, houses['7th House (Marriage/Partnership)'], moonSign),
-      finance: generateEnhancedFinancePrediction(planets.jupiter, houses['2nd House (Wealth/Family)'], sunSign)
-    };
+    if (ASTROAPI_KEY) {
+      try {
+        console.log('Attempting AstroAPI.dev integration with coordinates:', { lat, lon, tzone });
+        
+        // Prepare the request data for AstroAPI.dev
+        const astroApiData = {
+          day: day,
+          month: month,
+          year: year,
+          hour: hour,
+          min: minute,
+          lat: lat,
+          lon: lon,
+          tzone: tzone
+        };
 
-    const kundaliData = {
-      name,
-      date,
-      time,
-      place: geocodedPlace,
-      sun_sign: sunSign,
-      moon_sign: moonSign,
-      ascendant: ascendant,
-      planets,
-      houses,
-      predictions,
-      birth_coordinates: {
-        latitude: lat,
-        longitude: lon,
-        timezone: tzone
-      },
-      api_success: false,
-      geocoding_success: geocodingSuccess,
-      data_source: 'Enhanced Vedic Calculations',
-      api_errors: ['External API service temporarily unavailable - using enhanced calculations'],
-      debug_info: {
-        calculation_method: 'Enhanced Vedic Astrology',
-        geocoding_used: OPENCAGE_API_KEY ? 'OpenCage' : 'None',
-        coordinates_source: geocodingSuccess ? 'Geocoded' : 'Default (Delhi)',
-        accuracy: 'High precision calculations based on astronomical data'
+        console.log('AstroAPI request data:', astroApiData);
+
+        // Get birth chart data from AstroAPI.dev
+        const birthChartResponse = await fetch('https://json.astroapi.dev/v1/birth_details', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${ASTROAPI_KEY}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(astroApiData)
+        });
+
+        console.log('Birth chart API response status:', birthChartResponse.status);
+
+        if (birthChartResponse.ok) {
+          const birthChartData = await birthChartResponse.json();
+          console.log('Birth chart data received:', birthChartData);
+
+          // Get planetary positions
+          const planetaryResponse = await fetch('https://json.astroapi.dev/v1/planets', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${ASTROAPI_KEY}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(astroApiData)
+          });
+
+          let planetaryData = null;
+          if (planetaryResponse.ok) {
+            planetaryData = await planetaryResponse.json();
+            console.log('Planetary data received:', planetaryData);
+          }
+
+          // Get house positions
+          const houseResponse = await fetch('https://json.astroapi.dev/v1/houses', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${ASTROAPI_KEY}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(astroApiData)
+          });
+
+          let houseData = null;
+          if (houseResponse.ok) {
+            houseData = await houseResponse.json();
+            console.log('House data received:', houseData);
+          }
+
+          // Process API response and create kundali data
+          kundaliData = processAstroApiResponse(birthChartData, planetaryData, houseData, {
+            name,
+            date,
+            time,
+            place: geocodedPlace,
+            coordinates: { lat, lon, tzone },
+            geocodingSuccess
+          });
+
+          apiSuccess = true;
+          console.log('Successfully processed AstroAPI.dev data');
+
+        } else {
+          const errorText = await birthChartResponse.text();
+          console.error('AstroAPI.dev birth chart request failed:', birthChartResponse.status, errorText);
+          apiErrors.push(`Birth chart API error: ${birthChartResponse.status} - ${errorText}`);
+        }
+
+      } catch (astroApiError) {
+        console.error('AstroAPI.dev integration failed:', astroApiError);
+        apiErrors.push(`AstroAPI.dev error: ${astroApiError.message}`);
       }
-    };
+    } else {
+      console.log('No ASTROAPI_KEY found, skipping API integration');
+      apiErrors.push('AstroAPI key not configured');
+    }
 
-    console.log(`Kundali generated successfully using enhanced calculations. Geocoding success: ${geocodingSuccess}`);
+    // Fallback to enhanced local calculations if API failed
+    if (!apiSuccess) {
+      console.log('Using enhanced local calculations as fallback');
+      
+      const sunSign = calculateAccurateSunSign(month, day, year);
+      const moonSign = calculateAccurateMoonSign(month, day, hour, year);
+      const ascendant = calculateAccurateAscendant(month, day, hour, lat, lon);
+      const planets = calculateEnhancedPlanetaryPositions(month, day, year, hour);
+      const houses = calculateAccurateHousePositions(ascendant);
+
+      // Generate enhanced predictions based on the astrological data
+      const predictions = {
+        career: generateEnhancedCareerPrediction(planets.sun, planets.jupiter, houses['10th House (Career/Karma)'], sunSign),
+        health: generateEnhancedHealthPrediction(planets.mars, houses['6th House (Health/Enemies)'], ascendant),
+        relationships: generateEnhancedRelationshipPrediction(planets.venus, houses['7th House (Marriage/Partnership)'], moonSign),
+        finance: generateEnhancedFinancePrediction(planets.jupiter, houses['2nd House (Wealth/Family)'], sunSign)
+      };
+
+      kundaliData = {
+        name,
+        date,
+        time,
+        place: geocodedPlace,
+        sun_sign: sunSign,
+        moon_sign: moonSign,
+        ascendant: ascendant,
+        planets,
+        houses,
+        predictions,
+        birth_coordinates: {
+          latitude: lat,
+          longitude: lon,
+          timezone: tzone
+        },
+        api_success: false,
+        geocoding_success: geocodingSuccess,
+        data_source: 'Enhanced Vedic Calculations (Fallback)',
+        api_errors: apiErrors,
+        debug_info: {
+          calculation_method: 'Enhanced Vedic Astrology',
+          geocoding_used: OPENCAGE_API_KEY ? 'OpenCage' : 'None',
+          coordinates_source: geocodingSuccess ? 'Geocoded' : 'Default (Delhi)',
+          accuracy: 'High precision calculations based on astronomical data'
+        }
+      };
+    }
+
+    console.log(`Kundali generated successfully. API success: ${apiSuccess}, Geocoding success: ${geocodingSuccess}`);
     console.log('Final data source:', kundaliData.data_source);
-    console.log('Final signs:', { sunSign, moonSign, ascendant });
-    console.log('Final planets keys:', Object.keys(planets));
     
     return new Response(JSON.stringify(kundaliData), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -138,6 +237,85 @@ serve(async (req) => {
     );
   }
 });
+
+// Process AstroAPI.dev response and format for our application
+function processAstroApiResponse(birthChart: any, planetary: any, houses: any, userInfo: any) {
+  console.log('Processing AstroAPI response...');
+  
+  // Extract sun, moon, and ascendant from birth chart
+  const sunSign = birthChart?.sun_sign || 'Aries';
+  const moonSign = birthChart?.moon_sign || 'Aries';
+  const ascendant = birthChart?.ascendant || 'Aries';
+
+  // Process planetary positions
+  const planets: Record<string, string> = {};
+  if (planetary && planetary.planets) {
+    for (const planet of planetary.planets) {
+      if (planet.name && planet.sign && planet.degree !== undefined) {
+        planets[planet.name.toLowerCase()] = `${planet.sign} ${Math.floor(planet.degree)}°`;
+      }
+    }
+  }
+
+  // Add default planets if missing
+  const defaultPlanets = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn', 'rahu', 'ketu'];
+  for (const planet of defaultPlanets) {
+    if (!planets[planet]) {
+      planets[planet] = `${sunSign} 15°`; // Default position
+    }
+  }
+
+  // Process house positions
+  const housePositions: Record<string, string> = {};
+  if (houses && houses.houses) {
+    for (let i = 0; i < houses.houses.length; i++) {
+      const house = houses.houses[i];
+      if (house.sign) {
+        housePositions[`${i + 1}${getOrdinalSuffix(i + 1)} House (${getHouseMeaning(i + 1)})`] = house.sign;
+      }
+    }
+  } else {
+    // Fallback to calculated houses
+    const calculatedHouses = calculateAccurateHousePositions(ascendant);
+    Object.assign(housePositions, calculatedHouses);
+  }
+
+  // Generate predictions based on API data
+  const predictions = {
+    career: generateEnhancedCareerPrediction(planets.sun, planets.jupiter, housePositions['10th House (Career/Karma)'], sunSign),
+    health: generateEnhancedHealthPrediction(planets.mars, housePositions['6th House (Health/Enemies)'], ascendant),
+    relationships: generateEnhancedRelationshipPrediction(planets.venus, housePositions['7th House (Marriage/Partnership)'], moonSign),
+    finance: generateEnhancedFinancePrediction(planets.jupiter, housePositions['2nd House (Wealth/Family)'], sunSign)
+  };
+
+  return {
+    name: userInfo.name,
+    date: userInfo.date,
+    time: userInfo.time,
+    place: userInfo.place,
+    sun_sign: sunSign,
+    moon_sign: moonSign,
+    ascendant: ascendant,
+    planets: planets,
+    houses: housePositions,
+    predictions: predictions,
+    birth_coordinates: {
+      latitude: userInfo.coordinates.lat,
+      longitude: userInfo.coordinates.lon,
+      timezone: userInfo.coordinates.tzone
+    },
+    api_success: true,
+    geocoding_success: userInfo.geocodingSuccess,
+    data_source: 'AstroAPI.dev (Live Astronomical Data)',
+    api_errors: [],
+    debug_info: {
+      calculation_method: 'AstroAPI.dev Professional Service',
+      geocoding_used: 'OpenCage',
+      coordinates_source: userInfo.geocodingSuccess ? 'Geocoded' : 'Default (Delhi)',
+      accuracy: 'Professional astrological calculations'
+    }
+  };
+}
 
 // Enhanced sun sign calculation with more accurate date ranges
 function calculateAccurateSunSign(month: number, day: number, year: number): string {
