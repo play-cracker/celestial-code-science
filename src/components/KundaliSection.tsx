@@ -7,7 +7,6 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
-import PlaceAutocomplete from './PlaceAutocomplete';
 
 interface KundaliData {
   name: string;
@@ -57,85 +56,18 @@ const KundaliSection = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handlePlaceChange = (value: string) => {
-    setFormData(prev => ({ ...prev, place: value }));
-  };
-
-  const validateForm = () => {
-    const { name, date, time, place } = formData;
-    
-    if (!name.trim()) {
-      toast({
-        title: "Validation Error",
-        description: "Please enter your full name",
-        variant: "destructive",
-      });
-      return false;
-    }
-    
-    if (!date) {
-      toast({
-        title: "Validation Error",
-        description: "Please select your date of birth",
-        variant: "destructive",
-      });
-      return false;
-    }
-    
-    if (!time) {
-      toast({
-        title: "Validation Error",
-        description: "Please select your time of birth",
-        variant: "destructive",
-      });
-      return false;
-    }
-    
-    if (!place.trim()) {
-      toast({
-        title: "Validation Error",
-        description: "Please enter your place of birth",
-        variant: "destructive",
-      });
-      return false;
-    }
-    
-    // Check if place contains both city and country
-    if (!place.includes(',')) {
-      toast({
-        title: "Validation Error",
-        description: "Please enter place as 'City, Country' format",
-        variant: "destructive",
-      });
-      return false;
-    }
-    
-    return true;
-  };
-
   const generateKundali = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!validateForm()) {
-      return;
-    }
-    
     setLoading(true);
     setError(null);
 
     try {
-      console.log('Generating Kundali with data:', formData);
-      
       const { data, error } = await supabase.functions.invoke('generate-kundali', {
         body: formData
       });
 
-      if (error) {
-        console.error('Supabase function error:', error);
-        throw error;
-      }
+      if (error) throw error;
       
-      console.log('Kundali data received:', data);
       setKundaliData(data);
       
       // Show toast notification about data source
@@ -155,11 +87,10 @@ const KundaliSection = () => {
       }
     } catch (err) {
       console.error('Error generating Kundali:', err);
-      const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
-      setError(`Failed to generate Kundali: ${errorMessage}`);
+      setError('Failed to generate Kundali. Please check your details and try again.');
       toast({
         title: "Error",
-        description: "Failed to generate Kundali. Please check your details and try again.",
+        description: "Failed to generate Kundali. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -189,7 +120,7 @@ const KundaliSection = () => {
             <CardContent>
               <form onSubmit={generateKundali} className="space-y-6">
                 <div className="space-y-2">
-                  <Label htmlFor="name">Full Name *</Label>
+                  <Label htmlFor="name">Full Name</Label>
                   <Input
                     id="name"
                     name="name"
@@ -202,7 +133,7 @@ const KundaliSection = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="date">Date of Birth *</Label>
+                  <Label htmlFor="date">Date of Birth</Label>
                   <Input
                     id="date"
                     name="date"
@@ -214,7 +145,7 @@ const KundaliSection = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="time">Time of Birth *</Label>
+                  <Label htmlFor="time">Time of Birth</Label>
                   <Input
                     id="time"
                     name="time"
@@ -226,15 +157,16 @@ const KundaliSection = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="place">Place of Birth *</Label>
-                  <PlaceAutocomplete
+                  <Label htmlFor="place">Place of Birth</Label>
+                  <Input
+                    id="place"
+                    name="place"
+                    type="text"
                     value={formData.place}
-                    onChange={handlePlaceChange}
-                    placeholder="City, Country (e.g., Mumbai, India)"
+                    onChange={handleInputChange}
+                    placeholder="City, Country"
+                    required
                   />
-                  <p className="text-xs text-muted-foreground">
-                    Please enter in format: City, Country
-                  </p>
                 </div>
 
                 <Button type="submit" className="w-full" disabled={loading}>
@@ -274,9 +206,7 @@ const KundaliSection = () => {
 
               {error && (
                 <div className="text-center py-8">
-                  <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                    <p className="text-red-600 text-sm">{error}</p>
-                  </div>
+                  <p className="text-red-400">{error}</p>
                 </div>
               )}
 
