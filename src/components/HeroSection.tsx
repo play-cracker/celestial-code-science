@@ -34,9 +34,9 @@ const HeroSection = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-        <div className="space-y-8">
+        <div className="space-y-6">
           {/* Main Tagline */}
-          <div className="space-y-6">
+          <div className="space-y-4">
             <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold leading-tight tracking-tight">
               <span className="block bg-gradient-to-r from-cosmic-amber via-white to-cosmic-amber bg-clip-text text-transparent drop-shadow-2xl whitespace-nowrap">
                 Unlock the Secrets
