@@ -6,15 +6,11 @@ import AboutSection from '@/components/AboutSection';
 import ContactSection from '@/components/ContactSection';
 import Footer from '@/components/Footer';
 import AnimatedStars from '@/components/AnimatedStars';
-import PlanetBackground from '@/components/PlanetBackground';
 import { Separator } from '@/components/ui/separator';
 
 const Index = () => {
   return (
     <div className="min-h-screen bg-background text-foreground celestial-bg">
-      {/* Animated planet background */}
-      <PlanetBackground />
-      
       {/* Animated star field with connections */}
       <AnimatedStars />
       
