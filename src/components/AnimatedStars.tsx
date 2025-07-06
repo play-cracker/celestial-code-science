@@ -1,3 +1,4 @@
+
 import { useEffect, useRef } from 'react';
 
 interface Star {
@@ -19,34 +20,39 @@ const AnimatedStars = () => {
     if (!containerRef.current) return;
 
     const container = containerRef.current;
-    const starCount = 50;
+    // Reduce star count on mobile devices
+    const isMobile = window.innerWidth < 768;
+    const starCount = isMobile ? 20 : 50; // Reduced from 50 to 20 on mobile
     const stars: Star[] = [];
-    const connectionDistance = 100;
+    const connectionDistance = isMobile ? 80 : 100; // Shorter connections on mobile
 
-    // Initialize stars with even higher brightness for better visibility
+    // Initialize stars with reduced brightness on mobile
     for (let i = 0; i < starCount; i++) {
       stars.push({
         id: i,
         x: Math.random() * window.innerWidth,
         y: Math.random() * window.innerHeight,
-        vx: (Math.random() - 0.5) * 2,
-        vy: (Math.random() - 0.5) * 2,
-        size: Math.random() * 1.5 + 2,
-        brightness: Math.random() * 0.4 + 0.7, // Increased to 0.7-1.1 range for more brightness
+        vx: (Math.random() - 0.5) * (isMobile ? 1 : 2), // Slower movement on mobile
+        vy: (Math.random() - 0.5) * (isMobile ? 1 : 2),
+        size: Math.random() * (isMobile ? 1 : 1.5) + (isMobile ? 1 : 2), // Smaller stars on mobile
+        brightness: Math.random() * (isMobile ? 0.2 : 0.4) + (isMobile ? 0.3 : 0.7), // Much dimmer on mobile
       });
     }
 
     starsRef.current = stars;
 
-    // Create star elements with much brighter colors
+    // Create star elements with mobile-optimized styling
     stars.forEach((star) => {
       const starElement = document.createElement('div');
       starElement.className = 'absolute rounded-full';
       starElement.style.width = `${star.size}px`;
       starElement.style.height = `${star.size}px`;
-      // Use very bright white color for maximum contrast
+      // Use dimmer colors on mobile
+      const baseColor = isMobile ? 'rgba(255, 255, 255, 0.4)' : 'rgba(255, 255, 255, 0.8)';
       starElement.style.background = `rgba(255, 255, 255, ${star.brightness})`;
-      starElement.style.boxShadow = `0 0 ${star.size * 6}px rgba(255, 255, 255, ${star.brightness * 0.9}), 0 0 ${star.size * 3}px rgba(255, 215, 0, ${star.brightness * 0.5})`;
+      const glowIntensity = isMobile ? star.size * 2 : star.size * 6;
+      const secondaryGlow = isMobile ? star.size * 1 : star.size * 3;
+      starElement.style.boxShadow = `0 0 ${glowIntensity}px rgba(255, 255, 255, ${star.brightness * (isMobile ? 0.3 : 0.9)}), 0 0 ${secondaryGlow}px rgba(255, 215, 0, ${star.brightness * (isMobile ? 0.2 : 0.5)})`;
       starElement.id = `star-${star.id}`;
       container.appendChild(starElement);
     });
@@ -81,7 +87,7 @@ const AnimatedStars = () => {
           starElement.style.top = `${star.y}px`;
         }
 
-        // Check for connections with other stars
+        // Check for connections with other stars (reduced on mobile)
         starsRef.current.forEach((otherStar) => {
           if (star.id >= otherStar.id) return;
 
@@ -90,12 +96,13 @@ const AnimatedStars = () => {
           const distance = Math.sqrt(dx * dx + dy * dy);
 
           if (distance < connectionDistance) {
-            // Create much brighter connection lines
+            // Create dimmer connection lines on mobile
             const line = document.createElement('div');
             line.className = 'connection-line';
             
             const angle = Math.atan2(dy, dx);
-            const opacity = Math.max(0, 1 - distance / connectionDistance) * 0.6; // Increased opacity to 0.6
+            const maxOpacity = isMobile ? 0.2 : 0.6; // Much dimmer on mobile
+            const opacity = Math.max(0, 1 - distance / connectionDistance) * maxOpacity;
             
             line.style.position = 'absolute';
             line.style.left = `${star.x}px`;
@@ -104,7 +111,6 @@ const AnimatedStars = () => {
             line.style.height = '1px';
             line.style.transform = `rotate(${angle}rad)`;
             line.style.transformOrigin = '0 0';
-            // Use bright white for connection lines with higher opacity
             line.style.background = `rgba(255, 255, 255, ${opacity})`;
             line.style.pointerEvents = 'none';
             

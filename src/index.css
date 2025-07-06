@@ -127,7 +127,7 @@
   }
 }
 
-/* Static twinkling stars */
+/* Static twinkling stars - reduced on mobile */
 .stars {
   position: fixed;
   top: 0;
@@ -146,6 +146,16 @@
   border-radius: 50%;
   animation: twinkle 3s ease-in-out infinite;
   box-shadow: 0 0 4px rgba(255, 215, 0, 0.5);
+}
+
+/* Make static stars less prominent on mobile */
+@media (max-width: 768px) {
+  .star {
+    width: 1px;
+    height: 1px;
+    background: rgba(255, 215, 0, 0.3);
+    box-shadow: 0 0 2px rgba(255, 215, 0, 0.2);
+  }
 }
 
 .star:nth-child(1) { top: 20%; left: 20%; animation-delay: 0s; }
