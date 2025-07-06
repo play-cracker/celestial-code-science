@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Telescope, Star, Atom, ArrowRight, Sparkles, Calendar, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -33,7 +34,7 @@ const HeroSection = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-        <div className="space-y-6">
+        <div className="space-y-8">
           {/* Main Tagline */}
           <div className="space-y-4">
             <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold leading-tight tracking-tight">
@@ -50,7 +51,7 @@ const HeroSection = () => {
           </div>
 
           {/* Main description */}
-          <div className="space-y-4 relative">
+          <div className="space-y-4 relative mt-8">
             {/* Subtle decorative stars positioned around the text */}
             <div className="absolute -top-4 -left-8 w-2 h-2 bg-cosmic-amber rounded-full animate-twinkle shadow-lg shadow-cosmic-amber/60 hidden md:block"></div>
             <div className="absolute -top-2 -right-6 w-1 h-1 bg-white rounded-full animate-glow shadow-md shadow-white/50 hidden md:block" style={{animationDelay: '1s'}}></div>
