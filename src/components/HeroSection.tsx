@@ -1,4 +1,3 @@
-
 import { Button } from '@/components/ui/button';
 import { Telescope, Star, Atom, ArrowRight, Sparkles, Calendar, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -48,19 +47,15 @@ const HeroSection = () => {
                 Cosmic Destiny
               </span>
             </h1>
-            
-            {/* Refined decorative stars */}
-            <div className="relative h-16">
-              <div className="absolute top-0 left-1/4 w-4 h-4 bg-cosmic-amber rounded-full animate-twinkle shadow-2xl shadow-cosmic-amber/70 blur-sm"></div>
-              <div className="absolute top-4 right-1/3 w-3 h-3 bg-white rounded-full animate-glow shadow-xl shadow-white/50" style={{animationDelay: '1s'}}></div>
-              <div className="absolute bottom-2 left-1/3 w-2 h-2 bg-cosmic-amber rounded-full animate-twinkle shadow-lg shadow-cosmic-amber/60" style={{animationDelay: '2s'}}></div>
-              <div className="absolute bottom-0 right-1/4 w-4 h-4 bg-white rounded-full animate-glow shadow-2xl shadow-white/70" style={{animationDelay: '0.5s'}}></div>
-              <div className="absolute top-2 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-cosmic-amber rounded-full animate-twinkle" style={{animationDelay: '1.5s'}}></div>
-            </div>
           </div>
 
           {/* Main description */}
-          <div className="space-y-4">
+          <div className="space-y-4 relative">
+            {/* Subtle decorative stars positioned around the text */}
+            <div className="absolute -top-4 -left-8 w-2 h-2 bg-cosmic-amber rounded-full animate-twinkle shadow-lg shadow-cosmic-amber/60 hidden md:block"></div>
+            <div className="absolute -top-2 -right-6 w-1 h-1 bg-white rounded-full animate-glow shadow-md shadow-white/50 hidden md:block" style={{animationDelay: '1s'}}></div>
+            <div className="absolute -bottom-2 left-4 w-1 h-1 bg-cosmic-amber rounded-full animate-twinkle shadow-sm shadow-cosmic-amber/60 hidden md:block" style={{animationDelay: '2s'}}></div>
+            
             <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto">
               Integrating astrological principles with scientific methodologies to enhance predictive accuracy
             </p>
