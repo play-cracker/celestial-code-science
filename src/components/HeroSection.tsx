@@ -18,6 +18,13 @@ const HeroSection = () => {
     }
   };
 
+  const scrollToContact = () => {
+    const contactSection = document.getElementById('contact');
+    if (contactSection) {
+      contactSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <section id="home" className="min-h-screen flex items-center justify-center relative celestial-bg pt-24 md:pt-28">
       {/* Animated background elements */}
@@ -92,12 +99,14 @@ const HeroSection = () => {
                 <li>• 12 House Analysis</li>
                 <li>• Personalized Insights</li>
               </ul>
-              <Link to="/kundali">
-                <Button variant="outline" className="w-full border-cosmic-purple text-cosmic-purple hover:bg-cosmic-purple hover:text-white">
-                  Generate Kundali
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-              </Link>
+              <Button 
+                variant="outline" 
+                className="w-full border-cosmic-purple text-cosmic-purple hover:bg-cosmic-purple hover:text-white"
+                onClick={scrollToContact}
+              >
+                Get Your Kundali Now
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
             </div>
           </div>
 
