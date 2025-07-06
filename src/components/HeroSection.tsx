@@ -1,4 +1,3 @@
-
 import { Button } from '@/components/ui/button';
 import { Telescope, Star, Atom, ArrowRight, Sparkles, Calendar, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -35,11 +34,8 @@ const HeroSection = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
         <div className="space-y-8">
-          {/* Main heading */}
+          {/* Main description */}
           <div className="space-y-4">
-            <h1 className="text-5xl md:text-7xl font-bold gradient-text animate-glow">
-              Celestial Code
-            </h1>
             <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto">
               Integrating astrological principles with scientific methodologies to enhance predictive accuracy
             </p>
