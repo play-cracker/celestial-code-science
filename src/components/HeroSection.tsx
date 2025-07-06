@@ -34,6 +34,29 @@ const HeroSection = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
         <div className="space-y-8">
+          {/* Main Tagline */}
+          <div className="space-y-6">
+            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold leading-tight">
+              <span className="block bg-gradient-to-r from-cosmic-amber via-cosmic-platinum to-cosmic-amber bg-clip-text text-transparent animate-glow">
+                Unlock the Secrets
+              </span>
+              <span className="block bg-gradient-to-r from-cosmic-platinum via-cosmic-amber to-cosmic-platinum bg-clip-text text-transparent mt-2">
+                of your
+              </span>
+              <span className="block bg-gradient-to-r from-cosmic-amber via-cosmic-platinum to-cosmic-amber bg-clip-text text-transparent animate-twinkle">
+                Cosmic Destiny
+              </span>
+            </h1>
+            
+            {/* Decorative stars around the tagline */}
+            <div className="relative">
+              <div className="absolute -top-8 left-1/4 w-3 h-3 bg-cosmic-amber rounded-full animate-twinkle shadow-lg shadow-cosmic-amber/50"></div>
+              <div className="absolute -top-4 right-1/3 w-2 h-2 bg-cosmic-platinum rounded-full animate-glow" style={{animationDelay: '1s'}}></div>
+              <div className="absolute -bottom-6 left-1/3 w-2 h-2 bg-cosmic-amber rounded-full animate-twinkle" style={{animationDelay: '2s'}}></div>
+              <div className="absolute -bottom-4 right-1/4 w-3 h-3 bg-cosmic-platinum rounded-full animate-glow" style={{animationDelay: '0.5s'}}></div>
+            </div>
+          </div>
+
           {/* Main description */}
           <div className="space-y-4">
             <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto">
