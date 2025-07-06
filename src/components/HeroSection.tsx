@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { Telescope, Star, Atom, ArrowRight, Sparkles, Calendar, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -33,27 +34,28 @@ const HeroSection = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-        <div className="space-y-8">
+        <div className="space-y-12">
           {/* Main Tagline */}
-          <div className="space-y-6">
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold leading-tight">
-              <span className="block bg-gradient-to-r from-cosmic-amber via-cosmic-platinum to-cosmic-amber bg-clip-text text-transparent animate-glow">
+          <div className="space-y-8">
+            <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold leading-tight tracking-tight">
+              <span className="block bg-gradient-to-r from-cosmic-amber via-white to-cosmic-amber bg-clip-text text-transparent drop-shadow-2xl">
                 Unlock the Secrets
               </span>
-              <span className="block bg-gradient-to-r from-cosmic-platinum via-cosmic-amber to-cosmic-platinum bg-clip-text text-transparent mt-2">
+              <span className="block text-white/90 text-3xl md:text-4xl lg:text-5xl font-light mt-4 mb-4">
                 of your
               </span>
-              <span className="block bg-gradient-to-r from-cosmic-amber via-cosmic-platinum to-cosmic-amber bg-clip-text text-transparent animate-twinkle">
+              <span className="block bg-gradient-to-r from-white via-cosmic-amber to-white bg-clip-text text-transparent animate-pulse drop-shadow-2xl">
                 Cosmic Destiny
               </span>
             </h1>
             
-            {/* Decorative stars around the tagline */}
-            <div className="relative">
-              <div className="absolute -top-8 left-1/4 w-3 h-3 bg-cosmic-amber rounded-full animate-twinkle shadow-lg shadow-cosmic-amber/50"></div>
-              <div className="absolute -top-4 right-1/3 w-2 h-2 bg-cosmic-platinum rounded-full animate-glow" style={{animationDelay: '1s'}}></div>
-              <div className="absolute -bottom-6 left-1/3 w-2 h-2 bg-cosmic-amber rounded-full animate-twinkle" style={{animationDelay: '2s'}}></div>
-              <div className="absolute -bottom-4 right-1/4 w-3 h-3 bg-cosmic-platinum rounded-full animate-glow" style={{animationDelay: '0.5s'}}></div>
+            {/* Refined decorative stars */}
+            <div className="relative h-16">
+              <div className="absolute top-0 left-1/4 w-4 h-4 bg-cosmic-amber rounded-full animate-twinkle shadow-2xl shadow-cosmic-amber/70 blur-sm"></div>
+              <div className="absolute top-4 right-1/3 w-3 h-3 bg-white rounded-full animate-glow shadow-xl shadow-white/50" style={{animationDelay: '1s'}}></div>
+              <div className="absolute bottom-2 left-1/3 w-2 h-2 bg-cosmic-amber rounded-full animate-twinkle shadow-lg shadow-cosmic-amber/60" style={{animationDelay: '2s'}}></div>
+              <div className="absolute bottom-0 right-1/4 w-4 h-4 bg-white rounded-full animate-glow shadow-2xl shadow-white/70" style={{animationDelay: '0.5s'}}></div>
+              <div className="absolute top-2 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-cosmic-amber rounded-full animate-twinkle" style={{animationDelay: '1.5s'}}></div>
             </div>
           </div>
 
