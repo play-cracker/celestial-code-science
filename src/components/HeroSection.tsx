@@ -51,7 +51,7 @@ const HeroSection = () => {
           </div>
 
           {/* Main description */}
-          <div className="space-y-4 relative mt-8">
+          <div className="space-y-4 relative mt-12 md:mt-16">
             {/* Subtle decorative stars positioned around the text */}
             <div className="absolute -top-4 -left-8 w-2 h-2 bg-cosmic-amber rounded-full animate-twinkle shadow-lg shadow-cosmic-amber/60 hidden md:block"></div>
             <div className="absolute -top-2 -right-6 w-1 h-1 bg-white rounded-full animate-glow shadow-md shadow-white/50 hidden md:block" style={{animationDelay: '1s'}}></div>
