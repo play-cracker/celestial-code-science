@@ -1,3 +1,4 @@
+
 import Navigation from '@/components/Navigation';
 import HeroSection from '@/components/HeroSection';
 import ServicesSection from '@/components/ServicesSection';
@@ -31,14 +32,14 @@ const Index = () => {
       
       {/* Separator between Services and About */}
       <div className="relative py-8">
-        <Separator className="bg-gradient-to-r from-transparent via-cosmic-amber/20 via-50% to-transparent opacity-60" />
+        <Separator className="bg-gradient-to-r from-transparent via-cosmic-amber/30 to-transparent" />
       </div>
       
       <AboutSection />
       
       {/* Separator between About and Contact */}
       <div className="relative py-8">
-        <Separator className="bg-gradient-to-r from-transparent via-cosmic-amber/20 via-50% to-transparent opacity-60" />
+        <Separator className="bg-gradient-to-r from-transparent via-cosmic-amber/30 to-transparent" />
       </div>
       
       <ContactSection />
