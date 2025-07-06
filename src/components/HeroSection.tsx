@@ -37,11 +37,11 @@ const HeroSection = () => {
         <div className="space-y-12">
           {/* Main Tagline */}
           <div className="space-y-8">
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold leading-tight tracking-tight">
-              <span className="block bg-gradient-to-r from-cosmic-amber via-white to-cosmic-amber bg-clip-text text-transparent drop-shadow-2xl">
+            <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold leading-tight tracking-tight">
+              <span className="block bg-gradient-to-r from-cosmic-amber via-white to-cosmic-amber bg-clip-text text-transparent drop-shadow-2xl whitespace-nowrap">
                 Unlock the Secrets
               </span>
-              <span className="block text-white/90 text-3xl md:text-4xl lg:text-5xl font-light mt-4 mb-4">
+              <span className="block text-white/90 text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-light mt-4 mb-4">
                 of your
               </span>
               <span className="block bg-gradient-to-r from-white via-cosmic-amber to-white bg-clip-text text-transparent animate-pulse drop-shadow-2xl">
