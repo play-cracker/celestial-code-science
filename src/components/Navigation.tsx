@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -10,7 +9,6 @@ const Navigation = () => {
     { name: 'Home', href: '/' },
     { name: 'Services', href: '/#services' },
     { name: 'Horoscope', href: '/horoscope' },
-    { name: 'Kundali', href: '/kundali' },
     { name: 'About', href: '/#about' },
     { name: 'Contact', href: '/#contact' }
   ];
