@@ -21,7 +21,7 @@ const Navigation = () => {
           {/* Logo */}
           <Link to="/" className="flex items-center">
             <img 
-              src="/lovable-uploads/8af95797-9f15-4a7d-81d9-07a5c798d953.png" 
+              src="/lovable-uploads/31c6f4c6-4752-4230-abca-de1b42a304cc.png" 
               alt="Celestial Code Logo" 
               className="h-12 w-auto"
             />
