@@ -23,7 +23,7 @@ const Navigation = () => {
             <img 
               src="/lovable-uploads/31c6f4c6-4752-4230-abca-de1b42a304cc.png" 
               alt="Celestial Code Logo" 
-              className="h-12 w-auto"
+              className="h-16 w-auto"
             />
           </Link>
 
