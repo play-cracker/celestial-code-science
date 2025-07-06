@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -20,9 +21,9 @@ const Navigation = () => {
           {/* Logo */}
           <Link to="/" className="flex items-center">
             <img 
-              src="/lovable-uploads/6f21c4ef-76c2-4191-824a-7a87aa300621.png" 
+              src="/lovable-uploads/8af95797-9f15-4a7d-81d9-07a5c798d953.png" 
               alt="Celestial Code Logo" 
-              className="h-16 w-auto"
+              className="h-12 w-auto"
             />
           </Link>
 
