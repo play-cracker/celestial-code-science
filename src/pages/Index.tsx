@@ -6,6 +6,7 @@ import AboutSection from '@/components/AboutSection';
 import ContactSection from '@/components/ContactSection';
 import Footer from '@/components/Footer';
 import AnimatedStars from '@/components/AnimatedStars';
+import { Separator } from '@/components/ui/separator';
 
 const Index = () => {
   return (
@@ -28,7 +29,19 @@ const Index = () => {
       <Navigation />
       <HeroSection />
       <ServicesSection />
+      
+      {/* Separator between Services and About */}
+      <div className="relative py-8">
+        <Separator className="bg-gradient-to-r from-transparent via-cosmic-amber/30 to-transparent" />
+      </div>
+      
       <AboutSection />
+      
+      {/* Separator between About and Contact */}
+      <div className="relative py-8">
+        <Separator className="bg-gradient-to-r from-transparent via-cosmic-amber/30 to-transparent" />
+      </div>
+      
       <ContactSection />
       <Footer />
     </div>
