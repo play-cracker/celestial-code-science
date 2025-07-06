@@ -66,13 +66,13 @@ const Navigation = () => {
         {/* Mobile Navigation */}
         {isOpen && (
           <div className="md:hidden">
-            <div className="px-4 pt-4 pb-6 space-y-2 sm:px-6 glass rounded-lg mt-6 mb-4">
+            <div className="px-4 pt-4 pb-6 space-y-2 sm:px-6 bg-black/90 backdrop-blur-md border border-white/10 rounded-lg mt-6 mb-4 shadow-2xl">
               {navItems.map((item) => (
                 item.href.startsWith('/#') ? (
                   <a
                     key={item.name}
                     href={item.href}
-                    className="text-foreground hover:text-cosmic-gold block px-4 py-3 rounded-md text-base font-medium transition-colors duration-300"
+                    className="text-white hover:text-cosmic-gold block px-4 py-3 rounded-md text-base font-medium transition-all duration-300 hover:bg-white/10 active:bg-white/20"
                     onClick={() => setIsOpen(false)}
                   >
                     {item.name}
@@ -81,7 +81,7 @@ const Navigation = () => {
                   <Link
                     key={item.name}
                     to={item.href}
-                    className="text-foreground hover:text-cosmic-gold block px-4 py-3 rounded-md text-base font-medium transition-colors duration-300"
+                    className="text-white hover:text-cosmic-gold block px-4 py-3 rounded-md text-base font-medium transition-all duration-300 hover:bg-white/10 active:bg-white/20"
                     onClick={() => setIsOpen(false)}
                   >
                     {item.name}
