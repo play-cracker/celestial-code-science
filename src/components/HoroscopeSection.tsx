@@ -23,6 +23,7 @@ interface HoroscopeData {
   sign: string;
   horoscope: string;
   date: string;
+  date_formatted?: string;
 }
 
 const HoroscopeSection = () => {
@@ -116,11 +117,12 @@ const HoroscopeSection = () => {
                 <div className="space-y-4">
                   <div className="text-center">
                     <p className="text-sm text-cosmic-amber font-semibold">
-                      {new Date(horoscopeData.date).toLocaleDateString('en-US', {
+                      {horoscopeData.date_formatted || new Date(horoscopeData.date).toLocaleDateString('en-IN', {
                         weekday: 'long',
                         year: 'numeric',
                         month: 'long',
-                        day: 'numeric'
+                        day: 'numeric',
+                        timeZone: 'Asia/Kolkata'
                       })}
                     </p>
                   </div>

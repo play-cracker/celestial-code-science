@@ -7,6 +7,30 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// Function to get current date in IST
+const getCurrentDateIST = () => {
+  const now = new Date();
+  // Convert to IST (UTC + 5:30)
+  const istOffset = 5.5 * 60 * 60 * 1000; // 5.5 hours in milliseconds
+  const istTime = new Date(now.getTime() + istOffset);
+  return istTime.toISOString().split('T')[0]; // Return YYYY-MM-DD format
+};
+
+// Function to format date for display in IST
+const formatDateIST = (dateString: string) => {
+  const date = new Date(dateString + 'T00:00:00Z');
+  const istOffset = 5.5 * 60 * 60 * 1000;
+  const istDate = new Date(date.getTime() + istOffset);
+  
+  return istDate.toLocaleDateString('en-IN', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'Asia/Kolkata'
+  });
+};
+
 // Enhanced fallback horoscope data with more detailed and varied content
 const enhancedHoroscopeData = {
   aries: {
@@ -133,6 +157,9 @@ serve(async (req) => {
       );
     }
 
+    // Get current date in IST
+    const currentDateIST = getCurrentDateIST();
+    
     let horoscopeResponse;
 
     // Try multiple APIs for better reliability
@@ -152,7 +179,8 @@ serve(async (req) => {
         horoscopeResponse = {
           sign: sign,
           horoscope: externalData.description || fallbackData.description,
-          date: externalData.current_date || new Date().toISOString().split('T')[0],
+          date: currentDateIST,
+          date_formatted: formatDateIST(currentDateIST),
           compatibility: externalData.compatibility || fallbackData.compatibility,
           lucky_number: externalData.lucky_number || fallbackData.lucky_number.toString(),
           lucky_time: externalData.lucky_time || fallbackData.lucky_time,
@@ -176,7 +204,8 @@ serve(async (req) => {
           horoscopeResponse = {
             sign: sign,
             horoscope: backupData.data?.horoscope_data || fallbackData.description,
-            date: backupData.data?.date || new Date().toISOString().split('T')[0],
+            date: currentDateIST,
+            date_formatted: formatDateIST(currentDateIST),
             compatibility: fallbackData.compatibility,
             lucky_number: fallbackData.lucky_number.toString(),
             lucky_time: fallbackData.lucky_time,
@@ -189,11 +218,12 @@ serve(async (req) => {
       } catch (backupError) {
         console.log('Both APIs failed, using enhanced fallback data:', backupError);
         
-        // Use enhanced fallback data with dynamic elements
+        // Use enhanced fallback data with dynamic elements and IST date
         horoscopeResponse = {
           sign: sign,
           horoscope: fallbackData.description,
-          date: new Date().toISOString().split('T')[0],
+          date: currentDateIST,
+          date_formatted: formatDateIST(currentDateIST),
           compatibility: fallbackData.compatibility,
           lucky_number: fallbackData.lucky_number.toString(),
           lucky_time: fallbackData.lucky_time,
