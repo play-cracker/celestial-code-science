@@ -60,7 +60,7 @@ export function LifeReadingSummary({ chart, exactTime, headingLevel }: { chart: 
         <div><dt>In relationships</dt><dd>{connection}</dd></div>
         <div><dt>Under pressure</dt><dd>{underPressure}</dd></div>
       </dl>
-      <details className="life-summary-basis">
+      <details className="life-summary-basis" open>
         <summary>Chart placements behind this reading</summary>
         <dl className="life-summary-placements">
           {placements.map(({ label, value }) => (
