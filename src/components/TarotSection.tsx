@@ -16,6 +16,22 @@ function CardBack({ symbol }: { symbol: string }) {
   );
 }
 
+function CardArtwork({ deckId, cardId, symbol }: { deckId: TarotDeckId; cardId: number; symbol: string }) {
+  const [failed, setFailed] = useState(false);
+
+  return failed ? (
+    <span className="tarot-spread__symbol" aria-hidden="true">{symbol}</span>
+  ) : (
+    <img
+      className="tarot-spread__artwork"
+      src={`/tarot-art/${deckId}/${cardId}.webp`}
+      alt=""
+      decoding="async"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 function deal(deckId: TarotDeckId, scope: ArcanaMode) {
   return shuffleDeck(deckId, scope).slice(0, dealtCount);
 }
@@ -218,13 +234,15 @@ export default function TarotSection({ embedded = false }: { embedded?: boolean 
                     <div className="tarot-spread__card" data-revealed={isRevealed}>
                       <div className="tarot-spread__card-inner">
                         <div className="tarot-spread__back" aria-hidden="true"><CardBack symbol={activeDeck.symbol} /></div>
-                        <div className="tarot-spread__face" data-reversed={card.reversed_orientation} aria-hidden={!isRevealed}>
-                          <span className="tarot-spread__number">{card.numberLabel}</span>
-                          <span className="tarot-spread__symbol" aria-hidden="true">{card.symbol}</span>
-                          <strong>{card.name}</strong>
-                          <span className="tarot-spread__suit">{card.subtitle ?? card.suit ?? 'Major Arcana'}{activeDeck.usesReversals && ` · ${orientation}`}</span>
+                        <div className="tarot-spread__face" data-reversed={card.reversed_orientation} aria-hidden="true">
+                          <CardArtwork deckId={activeDeck.id} cardId={card.id} symbol={card.symbol} />
                         </div>
                       </div>
+                    </div>
+                    <div className="tarot-spread__caption" aria-hidden={!isRevealed}>
+                      <span className="tarot-spread__number">{card.numberLabel}</span>
+                      <strong>{card.name}</strong>
+                      <span className="tarot-spread__suit">{card.subtitle ?? card.suit ?? 'Major Arcana'}{activeDeck.usesReversals && ` · ${orientation}`}</span>
                     </div>
                   </li>
                 );
@@ -267,11 +285,10 @@ export default function TarotSection({ embedded = false }: { embedded?: boolean 
         </section>
       )}
 
-      {activeDeck.source && (
-        <p className="tarot-deck-picker__hint">
-          Celestial Code created the card designs and readings. <a href={activeDeck.source.href} target="_blank" rel="noopener noreferrer">{activeDeck.source.label}</a>
-        </p>
-      )}
+      <p className="tarot-deck-picker__hint">
+        {activeDeck.artworkCredit}
+        {activeDeck.source && <> <a href={activeDeck.source.href} target="_blank" rel="noopener noreferrer">{activeDeck.source.label}</a></>}
+      </p>
     </Container>
   );
 }

@@ -14,6 +14,21 @@ Location data based on GeoNames: https://www.geonames.org/
 The built-in Life Reading city index is a field-selected extract of GeoNames cities15000.txt, available under CC BY 4.0. https://www.geonames.org/export/
 Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/
 
+Tarot card artwork
+Rider–Waite–Smith: illustrations by Pamela Colman Smith, published by William
+Rider & Son in 1909. Saskia Jansen's scans of the first-printing Roses & Lilies
+deck are marked public domain on Wikimedia Commons.
+https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck_(Roses_%26_Lilies)
+Image files prepared from the re-encoded scans documented by Arcanebra.
+https://arcanebra.com/methodology/
+
+Tarot de Marseille: Jean-Pierre Payen, Avignon (1713 design, c. 1760 printing).
+Cary Collection of Playing Cards, Beinecke Rare Book and Manuscript Library,
+Yale University. Public-domain artwork.
+https://collections.library.yale.edu/catalog/32296393
+
+The historic card images were resized and encoded as WebP for this site.
+
 ------------------------------------------------------------------------
 
 @floating-ui/core 1.6.8

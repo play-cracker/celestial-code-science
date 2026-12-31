@@ -32,6 +32,7 @@ export interface TarotDeck {
   description: string;
   symbol: string;
   usesReversals: boolean;
+  artworkCredit: string;
   source?: { label: string; href: string };
   cards: readonly DeckCard[];
 }
@@ -192,6 +193,7 @@ const deckDefinitions: DeckDefinition[] = [
     description: 'Our house deck pairs reimagined archetypes with four suits of Embers, Tides, Blades and Orbits.',
     symbol: '✧',
     usesReversals: true,
+    artworkCredit: 'Original artwork by Celestial Code.',
     suits: ['Embers', 'Tides', 'Blades', 'Orbits'],
     court: ['Seeker', 'Voyager', 'Keeper', 'Guide'],
     majorTitles: celestialMajors,
@@ -202,11 +204,12 @@ const deckDefinitions: DeckDefinition[] = [
     description: 'A familiar starting point with Strength VIII, Justice XI and the classic four suits.',
     symbol: '☉',
     usesReversals: true,
+    artworkCredit: 'Pamela Colman Smith, 1909. Scans by Saskia Jansen. Public-domain artwork.',
     suits: commonSuits,
     court: commonCourt,
     source: {
-      label: 'Rider–Waite–Smith collection at the Whitney',
-      href: 'https://whitney.org/exhibitions/dawn-of-a-new-age/art?section=21&subsection=2',
+      label: '1909 Roses & Lilies deck',
+      href: 'https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck_(Roses_%26_Lilies)',
     },
   },
   {
@@ -215,12 +218,13 @@ const deckDefinitions: DeckDefinition[] = [
     description: 'A historic French tradition with Justice VIII, Force XI and an unnumbered Le Mat.',
     symbol: '❋',
     usesReversals: true,
+    artworkCredit: 'Jean-Pierre Payen, 1713 design, c. 1760 printing. Public-domain artwork from Yale Library.',
     suits: ['Bâtons', 'Coupes', 'Épées', 'Deniers'],
     court: ['Valet', 'Cavalier', 'Reine', 'Roi'],
     majorTitles: marseilleMajors,
     source: {
-      label: 'Tarot de Marseille collection at the BnF',
-      href: 'https://www.bnf.fr/fr/un-tarot-qui-rebat-les-cartes-collections',
+      label: 'Payen deck at the Beinecke Library',
+      href: 'https://collections.library.yale.edu/catalog/32296393',
     },
   },
   {
@@ -229,6 +233,7 @@ const deckDefinitions: DeckDefinition[] = [
     description: 'The Crowley–Harris tradition features Adjustment VIII, Lust XI and an upright-only spread.',
     symbol: '✶',
     usesReversals: false,
+    artworkCredit: 'Original Celestial Code illustrations for the Thoth reading system.',
     suits: ['Wands', 'Cups', 'Swords', 'Disks'],
     court: ['Princess', 'Prince', 'Queen', 'Knight'],
     majorTitles: thothMajors,
