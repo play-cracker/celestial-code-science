@@ -14,7 +14,6 @@ export default function Footer() {
             <Link to="/#services">Services</Link>
             <Link to="/#about">About</Link>
             <Link to="/#contact">Contact</Link>
-            <a href="/third-party-notices.txt">Software credits</a>
           </nav>
         </div>
         <p className="celestial-footer-copy">© {new Date().getFullYear()} Celestial Code</p>
