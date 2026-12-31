@@ -1,99 +1,64 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { privateSessionLink } from '@/lib/consultation';
+import Logo from './Logo';
 
-import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+export function CelestialBrand() {
+  return (
+    <Link className="celestial-brand" to="/" aria-label="Celestial Code home">
+      <Logo />
+    </Link>
+  );
+}
 
-const Navigation = () => {
-  const [isOpen, setIsOpen] = useState(false);
+export default function Navigation() {
+  const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const { pathname } = useLocation();
 
-  const navItems = [
-    { name: 'Home', href: '/' },
-    { name: 'Services', href: '/#services' },
-    { name: 'Horoscope', href: '/horoscope' },
-    { name: 'About', href: '/#about' },
-    { name: 'Contact', href: '/#contact' }
-  ];
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    }
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [open]);
 
   return (
-    <nav className="fixed top-0 w-full z-50 glass">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
-          {/* Logo */}
-          <Link to="/" className="flex items-center">
-            <img 
-              src="/lovable-uploads/31c6f4c6-4752-4230-abca-de1b42a304cc.png" 
-              alt="Celestial Code Logo" 
-              className="h-16 w-auto"
-            />
-          </Link>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:block">
-            <div className="ml-10 flex items-baseline space-x-6">
-              {navItems.map((item) => (
-                item.href.startsWith('/#') ? (
-                  <a
-                    key={item.name}
-                    href={item.href}
-                    className="text-foreground hover:text-cosmic-gold px-4 py-3 rounded-md text-sm font-medium transition-colors duration-300 hover:bg-white/10"
-                  >
-                    {item.name}
-                  </a>
-                ) : (
-                  <Link
-                    key={item.name}
-                    to={item.href}
-                    className="text-foreground hover:text-cosmic-gold px-4 py-3 rounded-md text-sm font-medium transition-colors duration-300 hover:bg-white/10"
-                  >
-                    {item.name}
-                  </Link>
-                )
-              ))}
-            </div>
-          </div>
-
-          {/* Mobile menu button */}
-          <div className="md:hidden">
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="text-foreground hover:text-cosmic-gold p-3"
-            >
-              {isOpen ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
-            </button>
-          </div>
+    <header className="celestial-header">
+      <a href="#main-content" className="celestial-skip">Skip to content</a>
+      <div className="celestial-shell celestial-header-inner">
+        <CelestialBrand />
+        <div className="celestial-header-actions">
+          <button
+            ref={toggleRef}
+            type="button"
+            className="celestial-menu-toggle"
+            aria-expanded={open}
+            aria-controls="celestial-primary-navigation"
+            aria-label={open ? 'Close navigation' : 'Open navigation'}
+            onClick={() => setOpen((previous) => !previous)}
+          >
+            {open ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
+          </button>
+          <nav className="celestial-navigation" id="celestial-primary-navigation" aria-label="Main navigation" data-open={open}>
+            <NavLink className="celestial-nav-link" to="/astrology" onClick={() => setOpen(false)}>Astrology Hub</NavLink>
+            <Link className="celestial-nav-link" to="/#about" onClick={() => setOpen(false)}>About</Link>
+            <Link className="celestial-nav-link" to="/#contact" onClick={() => setOpen(false)}>Contact</Link>
+          </nav>
+          <a className="celestial-nav-contact" href={privateSessionLink} target="_blank" rel="noopener noreferrer">
+            Private session <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
         </div>
-
-        {/* Mobile Navigation */}
-        {isOpen && (
-          <div className="md:hidden">
-            <div className="px-4 pt-4 pb-6 space-y-2 sm:px-6 bg-black/90 backdrop-blur-md border border-white/10 rounded-lg mt-6 mb-4 shadow-2xl">
-              {navItems.map((item) => (
-                item.href.startsWith('/#') ? (
-                  <a
-                    key={item.name}
-                    href={item.href}
-                    className="text-white hover:text-cosmic-gold block px-4 py-3 rounded-md text-base font-medium transition-all duration-300 hover:bg-white/10 active:bg-white/20"
-                    onClick={() => setIsOpen(false)}
-                  >
-                    {item.name}
-                  </a>
-                ) : (
-                  <Link
-                    key={item.name}
-                    to={item.href}
-                    className="text-white hover:text-cosmic-gold block px-4 py-3 rounded-md text-base font-medium transition-all duration-300 hover:bg-white/10 active:bg-white/20"
-                    onClick={() => setIsOpen(false)}
-                  >
-                    {item.name}
-                  </Link>
-                )
-              ))}
-            </div>
-          </div>
-        )}
       </div>
-    </nav>
+    </header>
   );
-};
-
-export default Navigation;
+}

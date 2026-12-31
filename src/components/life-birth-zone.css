@@ -1,0 +1,26 @@
+.life-birth-zone-help {
+  margin: 6px 0 0;
+  color: #51475c;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.life-birth-zone-suggestion {
+  margin: 0;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: #5b3871;
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+  cursor: pointer;
+}
+
+.life-birth-zone-suggestion:disabled {
+  opacity: 0.58;
+  cursor: default;
+}

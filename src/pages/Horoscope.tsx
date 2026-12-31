@@ -1,30 +1,16 @@
-
 import Navigation from '@/components/Navigation';
 import HoroscopeSection from '@/components/HoroscopeSection';
 import Footer from '@/components/Footer';
-import AnimatedStars from '@/components/AnimatedStars';
+import './celestial-tools.css';
 
-const Horoscope = () => {
-  return (
-    <div className="min-h-screen bg-background text-foreground celestial-bg">
-      <AnimatedStars />
-      
-      <div className="stars">
-        <div className="star"></div>
-        <div className="star"></div>
-        <div className="star"></div>
-        <div className="star"></div>
-        <div className="star"></div>
-        <div className="star"></div>
-        <div className="star"></div>
-        <div className="star"></div>
-      </div>
-      
-      <Navigation />
+const Horoscope = () => (
+  <div className="celestial-site celestial-tool-page">
+    <Navigation />
+    <main id="main-content" tabIndex={-1} className="celestial-shell celestial-tool-main">
       <HoroscopeSection />
-      <Footer />
-    </div>
-  );
-};
+    </main>
+    <Footer />
+  </div>
+);
 
 export default Horoscope;

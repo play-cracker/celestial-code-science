@@ -1,0 +1,318 @@
+.celestial-tool-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color-scheme: light;
+}
+
+.celestial-tool-main {
+  flex: 1;
+  padding-block: clamp(38px, 5vw, 64px) clamp(64px, 8vw, 100px);
+}
+
+.celestial-tool-intro { margin-bottom: 32px; }
+.celestial-tool-intro .celestial-kicker { margin-bottom: 9px; }
+.celestial-tool-intro :is(h1, h2) {
+  color: var(--site-ink);
+  font: 600 clamp(54px, 6.3vw, 88px)/0.88 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: -0.064em;
+}
+
+.celestial-tool-lede {
+  max-width: 475px;
+  margin-top: 16px;
+  color: var(--site-muted);
+  font-size: clamp(14px, 1.4vw, 16px);
+  line-height: 1.65;
+}
+
+.celestial-horoscope-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.celestial-horoscope-date {
+  align-self: flex-end;
+  margin-bottom: 3px;
+  border: 1px solid var(--site-line);
+  border-radius: 999px;
+  padding: 9px 14px;
+  background: var(--site-white);
+  color: var(--site-violet);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.celestial-horoscope-layout, .celestial-kundli-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: clamp(18px, 3vw, 34px);
+  align-items: start;
+}
+
+.celestial-sign-panel, .celestial-kundli-form, .celestial-kundli-summary, .celestial-kundli-planets,
+.celestial-kundli-insights article {
+  min-width: 0;
+  border: 1px solid var(--site-line);
+  border-radius: 18px;
+  padding: clamp(16px, 2.25vw, 30px);
+  background: var(--site-white);
+}
+
+.celestial-sign-panel :is(h2, h3), .celestial-kundli-layout :is(h2, h3) {
+  font: 600 32px/1 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: -0.035em;
+}
+
+.celestial-sign-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 17px;
+}
+
+.celestial-sign-choice {
+  min-width: 0;
+  display: flex;
+  min-height: 79px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid var(--site-line);
+  border-radius: 9px;
+  padding: 7px 3px;
+  background: var(--site-paper);
+  color: var(--site-ink);
+  font-size: 12px;
+  font-weight: 630;
+  line-height: 1.15;
+  transition: background-color 180ms, border-color 180ms;
+}
+
+.celestial-sign-choice[aria-pressed="true"] {
+  border-color: var(--site-violet);
+  background: var(--site-lilac);
+  color: var(--site-violet);
+}
+
+.celestial-sign-choice:hover { border-color: var(--site-violet); }
+.celestial-sign-choice small { color: var(--site-muted); font-size: 9px; font-weight: 450; }
+
+.celestial-sign-glyph {
+  color: var(--site-violet);
+  font: 400 27px/1 'Segoe UI Symbol', 'Apple Symbols', Georgia, serif;
+}
+
+.celestial-horoscope-card {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--site-line);
+  border-radius: 18px;
+  padding: clamp(21px, 4.1vw, 49px);
+  background: radial-gradient(at 100% 32%, var(--site-peach), transparent 62%), var(--site-lilac);
+}
+
+.celestial-horoscope-watermark {
+  position: absolute;
+  z-index: -1;
+  top: -8px;
+  right: 12px;
+  color: rgb(101 68 131 / 9%);
+  font: 400 clamp(120px, 16vw, 230px)/1 'Segoe UI Symbol', 'Apple Symbols', Georgia, serif;
+}
+
+.celestial-horoscope-card-header { display: flex; align-items: center; gap: 14px; }
+.celestial-sign-badge {
+  display: grid;
+  flex: 0 0 59px;
+  height: 59px;
+  place-items: center;
+  border: 1px solid var(--site-line);
+  border-radius: 50%;
+  background: var(--site-white);
+  font-size: 31px;
+}
+
+.celestial-horoscope-card-header :is(h2, h3) {
+  font: 600 clamp(42px, 5vw, 66px)/0.88 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: -0.055em;
+}
+
+.celestial-horoscope-card-header .celestial-kicker { margin-bottom: 6px; }
+.celestial-horoscope-reading { margin-top: 24px; font-size: clamp(15px, 1.7vw, 19px); line-height: 1.75; }
+
+.celestial-rasi-help { margin-top: 15px; color: var(--site-muted); font-size: 13px; }
+.celestial-rasi-theme {
+  margin-top: 28px;
+  font: 600 clamp(25px, 3vw, 36px)/1.1 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: -0.025em;
+}
+.celestial-rasi-theme + .celestial-horoscope-reading { margin-top: 8px; }
+.celestial-rasi-prompt { margin-top: 13px; color: var(--site-violet); font-size: 15px; font-weight: 600; }
+.celestial-rasi-method { margin-top: 20px; color: var(--site-muted); font-size: 13px; line-height: 1.5; }
+.celestial-rasi-method summary { color: var(--site-ink); font-weight: 600; cursor: pointer; }
+.celestial-rasi-method p { margin-block: 6px; }
+.celestial-rasi-help a, .celestial-rasi-method a { color: var(--site-violet); text-decoration: underline; text-underline-offset: 3px; }
+
+.celestial-horoscope-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 12px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--site-line);
+}
+
+.celestial-horoscope-highlights dt, .celestial-kundli-signs dt {
+  color: var(--site-violet);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.celestial-horoscope-highlights dd { margin-top: 4px; font-size: 13px; line-height: 1.35; }
+.celestial-rasi-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.celestial-kundli-form { display: grid; gap: 16px; }
+.celestial-kundli-form :is(h2, h3) { margin-bottom: 3px; }
+.celestial-kundli-date-time { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.94fr); gap: 12px; }
+.celestial-form-field { display: grid; gap: 6px; min-width: 0; color: var(--site-ink); font-size: 13px; font-weight: 580; }
+
+.celestial-form-field input {
+  min-width: 0;
+  width: 100%;
+  min-height: 45px;
+  border: 1px solid var(--site-line);
+  border-radius: 8px;
+  padding: 9px 10px;
+  background: var(--site-paper);
+  color: var(--site-ink);
+  font-size: 14px;
+  font-weight: 450;
+}
+
+.celestial-form-field input::placeholder { color: var(--site-muted); }
+.celestial-form-note { margin-top: -8px; color: var(--site-muted); font-size: 12px; line-height: 1.55; }
+.celestial-kundli-form .celestial-kundli-submit { width: 100%; justify-content: space-between; }
+.celestial-kundli-form .celestial-kundli-submit:disabled { cursor: wait; opacity: 0.76; }
+
+.celestial-kundli-result { min-width: 0; display: grid; gap: 16px; }
+
+.celestial-kundli-preview {
+  min-height: 402px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  border: 1px solid var(--site-line);
+  border-radius: 18px;
+  padding: 26px;
+  background:
+    radial-gradient(ellipse at 16% 8%, var(--site-peach), transparent 60%),
+    repeating-linear-gradient(0deg, rgb(101 68 131 / 6%) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, rgb(101 68 131 / 6%) 0 1px, transparent 1px 26px),
+    var(--site-lilac);
+  text-align: center;
+}
+
+.celestial-kundli-orbit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(112px, 18vw, 182px);
+  aspect-ratio: 1;
+  border: 1px dashed #80659480;
+  border-radius: 50%;
+  color: var(--site-violet);
+}
+
+.celestial-kundli-orbit div {
+  display: grid;
+  place-items: center;
+  width: 77%;
+  aspect-ratio: 1;
+  border: 1px solid #80659460;
+  border-radius: 50%;
+  background: rgb(255 252 248 / 42%);
+}
+
+.celestial-kundli-orbit > svg { position: absolute; }
+.celestial-kundli-orbit > svg:nth-child(2) { top: 16%; right: 4%; color: #935637; }
+.celestial-kundli-orbit > svg:nth-child(3) { bottom: 9%; left: 5%; }
+
+.celestial-kundli-preview-text p { max-width: 280px; margin-top: 9px; color: var(--site-muted); font-size: 14px; line-height: 1.6; }
+.celestial-kundli-preview-text .celestial-kundli-error { color: #852a48; font-weight: 600; }
+
+.celestial-kundli-summary header { overflow-wrap: anywhere; }
+.celestial-kundli-summary :is(h2, h3) { scroll-margin-top: 112px; }
+.celestial-kundli-summary header p, .celestial-kundli-summary header small { margin-top: 7px; color: var(--site-muted); line-height: 1.55; }
+.celestial-kundli-summary header p { font-size: 13px; }
+.celestial-kundli-summary header small { display: block; font-size: 11px; }
+
+.celestial-kundli-signs, .celestial-kundli-insights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.celestial-kundli-signs { margin-top: 19px; }
+.celestial-kundli-signs div { padding: 11px; border-radius: 8px; background: var(--site-lilac); }
+.celestial-kundli-signs dt { display: flex; gap: 6px; align-items: center; }
+.celestial-kundli-signs dd { margin-top: 5px; font-size: 13px; font-weight: 650; }
+
+.celestial-kundli-table { overflow-x: auto; }
+.celestial-kundli-table table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+.celestial-kundli-table :is(th, td) { padding: 7px 5px; border-bottom: 1px solid var(--site-line); text-align: start; }
+.celestial-kundli-table tbody th { font-weight: 600; }
+.celestial-kundli-table thead { color: var(--site-violet); font-size: 11px; }
+.celestial-kundli-table abbr { color: var(--site-violet); font-size: 10px; }
+.celestial-kundli-insights article { padding: 16px; }
+.celestial-kundli-insights article :is(h2, h3) { display: flex; align-items: center; gap: 7px; font-size: 24px; }
+.celestial-kundli-insights article :is(h2, h3) svg { flex: none; color: var(--site-violet); }
+.celestial-kundli-insights article p { margin-top: 8px; color: var(--site-muted); font-size: 13px; line-height: 1.6; }
+
+.celestial-missing-page {
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 6vw, 84px);
+}
+
+.celestial-missing-page .celestial-tool-intro { margin: 0; }
+.celestial-missing-page .celestial-button { margin-top: 20px; }
+
+.celestial-missing-orbit {
+  display: grid;
+  place-items: center;
+  min-height: clamp(168px, 27vw, 350px);
+  border: 1px solid var(--site-line);
+  border-radius: 18px;
+  background: radial-gradient(circle, var(--site-peach), transparent 70%), var(--site-lilac);
+  color: var(--site-violet);
+}
+
+@media (max-width: 740px) {
+  .celestial-horoscope-layout, .celestial-kundli-layout, .celestial-missing-page { grid-template-columns: minmax(0, 1fr); }
+  .celestial-tool-intro { margin-bottom: 25px; }
+  .celestial-kundli-preview { min-height: 300px; }
+  .celestial-form-field input { font-size: 16px; }
+}
+
+@media (max-width: 350px) {
+  .celestial-kundli-date-time { grid-template-columns: minmax(0, 1fr); }
+  .celestial-horoscope-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celestial-sign-choice { transition: none; }
+}
+
+.celestial-kundli-themes { margin: 4px 0 0; color: var(--site-plum); }

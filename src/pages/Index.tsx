@@ -1,84 +1,58 @@
-
+import { useEffect, useState } from 'react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import Navigation from '@/components/Navigation';
-import HeroSection from '@/components/HeroSection';
-import ServicesSection from '@/components/ServicesSection';
-import AboutSection from '@/components/AboutSection';
-import ContactSection from '@/components/ContactSection';
 import Footer from '@/components/Footer';
 import AnimatedStars from '@/components/AnimatedStars';
-import { Separator } from '@/components/ui/separator';
+import LifeSkyChart from '@/components/LifeSkyChart';
+import CelestialHomeSections from '@/components/CelestialHomeSections';
 
-const Index = () => {
+function HomeSky() {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   return (
-    <div className="min-h-screen bg-background text-foreground celestial-bg">
-      {/* Animated star field with connections */}
-      <AnimatedStars />
-      
-      {/* Static twinkling stars */}
-      <div className="stars">
-        <div className="star"></div>
-        <div className="star"></div>
-        <div className="star"></div>
-        <div className="star"></div>
-        <div className="star"></div>
-        <div className="star"></div>
-        <div className="star"></div>
-        <div className="star"></div>
-      </div>
-      
+    <section className="celestial-home-sky" id="home-sky" aria-labelledby="home-sky-title">
+      <header className="celestial-home-sky-header">
+        <h2 id="home-sky-title">Planet positions today</h2>
+        <span className="celestial-home-live"><span aria-hidden="true" /> Live sky</span>
+      </header>
+      <LifeSkyChart date={now} zodiac="sidereal" variant="home" />
+      <p className="celestial-home-sky-caption">
+        <span>Lahiri sidereal zodiac</span>
+        <span>Select a planet to see its position.</span>
+      </p>
+    </section>
+  );
+}
+
+export default function Index() {
+  return (
+    <div className="celestial-site celestial-home">
+      <AnimatedStars className="celestial-home__stars" tone="light" />
       <Navigation />
-      <HeroSection />
-      <ServicesSection />
-      
-      {/* Enhanced celestial separator between Services and About */}
-      <div className="relative py-16 overflow-hidden">
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="w-full max-w-4xl relative">
-            {/* Animated glow effect */}
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-cosmic-amber/20 to-transparent animate-pulse"></div>
-            
-            {/* Main separator line with enhanced gradient */}
-            <Separator className="bg-gradient-to-r from-transparent via-cosmic-amber/60 to-transparent h-px relative z-10" />
-            
-            {/* Decorative stars along the separator */}
-            <div className="absolute top-1/2 left-1/4 transform -translate-y-1/2 w-2 h-2 bg-cosmic-amber rounded-full animate-twinkle shadow-lg shadow-cosmic-amber/50"></div>
-            <div className="absolute top-1/2 right-1/4 transform -translate-y-1/2 w-2 h-2 bg-cosmic-amber rounded-full animate-twinkle shadow-lg shadow-cosmic-amber/50" style={{animationDelay: '1s'}}></div>
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-3 h-3 bg-cosmic-amber rounded-full animate-glow shadow-xl shadow-cosmic-amber/60"></div>
-            
-            {/* Orbital rings around center star */}
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-12 h-12 border border-cosmic-amber/30 rounded-full animate-spin" style={{animationDuration: '20s'}}></div>
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-8 h-8 border border-cosmic-amber/20 rounded-full animate-spin" style={{animationDuration: '15s', animationDirection: 'reverse'}}></div>
+      <main id="main-content" tabIndex={-1}>
+        <div className="celestial-home-hero">
+          <div className="celestial-shell celestial-home-grid">
+            <div className="celestial-home-intro">
+              <p className="celestial-kicker">Astrology · Tarot · Numerology</p>
+              <h1>Your sky.<br /><em>Your story.</em></h1>
+              <p className="celestial-home-lede">Read your daily horoscope, explore your birth chart, or try Tarot, numerology and Kundli matching in one place.</p>
+              <div className="celestial-home-actions">
+                <Link className="celestial-button" to="/astrology">Open the Astrology Hub <ArrowUpRight size={18} aria-hidden="true" /></Link>
+                <Link className="celestial-text-link" to="/#services">Explore all tools <ArrowDown size={16} aria-hidden="true" /></Link>
+              </div>
+            </div>
+            <HomeSky />
           </div>
         </div>
-      </div>
-      
-      <AboutSection />
-      
-      {/* Enhanced celestial separator between About and Contact */}
-      <div className="relative py-16 overflow-hidden">
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="w-full max-w-4xl relative">
-            {/* Animated glow effect */}
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-cosmic-amber/20 to-transparent animate-pulse" style={{animationDelay: '1s'}}></div>
-            
-            {/* Main separator line with enhanced gradient */}
-            <Separator className="bg-gradient-to-r from-transparent via-cosmic-amber/60 to-transparent h-px relative z-10" />
-            
-            {/* Different decorative pattern for variety */}
-            <div className="absolute top-1/2 left-1/3 transform -translate-y-1/2 w-2 h-2 bg-cosmic-amber rounded-full animate-twinkle shadow-lg shadow-cosmic-amber/50" style={{animationDelay: '0.5s'}}></div>
-            <div className="absolute top-1/2 right-1/3 transform -translate-y-1/2 w-2 h-2 bg-cosmic-amber rounded-full animate-twinkle shadow-lg shadow-cosmic-amber/50" style={{animationDelay: '1.5s'}}></div>
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-gradient-to-r from-cosmic-amber to-cosmic-platinum rounded-full animate-glow shadow-xl shadow-cosmic-amber/60"></div>
-            
-            {/* Diamond shape around center */}
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-10 h-10 border border-cosmic-amber/30 rotate-45 animate-pulse" style={{animationDuration: '3s'}}></div>
-          </div>
-        </div>
-      </div>
-      
-      <ContactSection />
+        <CelestialHomeSections />
+      </main>
       <Footer />
     </div>
   );
-};
-
-export default Index;
+}

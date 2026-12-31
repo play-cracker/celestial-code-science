@@ -1,27 +1,27 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { Link } from 'react-router-dom';
+import { ArrowLeft, Orbit } from 'lucide-react';
+import Navigation from '@/components/Navigation';
+import Footer from '@/components/Footer';
+import './celestial-tools.css';
 
-const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname
-    );
-  }, [location.pathname]);
-
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">404</h1>
-        <p className="text-xl text-gray-600 mb-4">Oops! Page not found</p>
-        <a href="/" className="text-blue-500 hover:text-blue-700 underline">
-          Return to Home
-        </a>
+const NotFound = () => (
+  <div className="celestial-site celestial-tool-page">
+    <Navigation />
+    <main id="main-content" tabIndex={-1} className="celestial-shell celestial-tool-main celestial-missing-page">
+      <div className="celestial-missing-orbit" aria-hidden="true">
+        <Orbit size={108} strokeWidth={0.75} />
       </div>
-    </div>
-  );
-};
+      <div className="celestial-tool-intro">
+        <p className="celestial-kicker">404</p>
+        <h1>We couldn&rsquo;t find this page.</h1>
+        <p className="celestial-tool-lede">Head home to explore your readings and birth chart.</p>
+        <Link to="/" className="celestial-button">
+          <ArrowLeft size={18} aria-hidden="true" /> Back to home
+        </Link>
+      </div>
+    </main>
+    <Footer />
+  </div>
+);
 
 export default NotFound;

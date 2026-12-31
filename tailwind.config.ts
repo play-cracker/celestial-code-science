@@ -19,6 +19,11 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				display: ['"Playfair Display"', 'Georgia', 'serif'],
+				serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+				sans: ['Inter', 'system-ui', 'sans-serif'],
+			},
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
@@ -63,14 +68,20 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
-				// Professional celestial theme colors
+				// Mystic Luxe — deep navy + gold celestial theme
 				cosmic: {
-					navy: '#1E293B',      // Deep professional navy
-					slate: '#334155',     // Professional slate
-					steel: '#475569',     // Steel blue
-					amber: '#D97706',     // Professional amber/gold
-					platinum: '#F1F5F9',  // Light platinum
-					charcoal: '#0F172A'   // Deep charcoal
+					navy: '#0A0E27',      // Deep midnight navy
+					midnight: '#0F1430',  // Slightly lifted navy
+					slate: '#1A2048',     // Navy slate panels
+					steel: '#2A3260',     // Muted indigo steel
+					amber: '#D4AF37',     // Metallic gold (primary accent)
+					gold: '#E8C766',      // Bright champagne gold
+					goldDeep: '#B8860B',  // Antique deep gold
+					purple: '#8B7BD8',    // Muted mystic violet
+					blue: '#6FA8DC',      // Soft starlight blue
+					pink: '#C98BB8',      // Dusky rose
+					platinum: '#F5F1E8',  // Warm ivory
+					charcoal: '#070A1C'   // Near-black navy
 				}
 			},
 			borderRadius: {
@@ -105,21 +116,46 @@ export default {
 				},
 				'glow': {
 					'0%, 100%': { 
-						boxShadow: '0 0 20px rgba(217, 119, 6, 0.4), 0 0 40px rgba(217, 119, 6, 0.2)',
+						boxShadow: '0 0 20px rgba(212, 175, 55, 0.4), 0 0 40px rgba(212, 175, 55, 0.15)',
 						transform: 'scale(1)'
 					},
 					'50%': { 
-						boxShadow: '0 0 30px rgba(217, 119, 6, 0.8), 0 0 60px rgba(217, 119, 6, 0.4)',
+						boxShadow: '0 0 30px rgba(232, 199, 102, 0.8), 0 0 60px rgba(212, 175, 55, 0.35)',
 						transform: 'scale(1.1)'
 					}
+				},
+				'shimmer': {
+					'0%': { backgroundPosition: '-200% center' },
+					'100%': { backgroundPosition: '200% center' }
+				},
+				'gradient-shift': {
+					'0%, 100%': { backgroundPosition: '0% 50%' },
+					'50%': { backgroundPosition: '100% 50%' }
+				},
+				'aurora': {
+					'0%, 100%': { transform: 'translate3d(0,0,0) scale(1)', opacity: '0.6' },
+					'50%': { transform: 'translate3d(2%, -3%, 0) scale(1.15)', opacity: '0.9' }
+				},
+				'spin-slow': {
+					from: { transform: 'rotate(0deg)' },
+					to: { transform: 'rotate(360deg)' }
+				},
+				'fade-up': {
+					'0%': { opacity: '0', transform: 'translateY(24px)' },
+					'100%': { opacity: '1', transform: 'translateY(0)' }
 				}
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
-				'float': 'float 3s ease-in-out infinite',
+				'float': 'float 6s ease-in-out infinite',
 				'twinkle': 'twinkle 2s ease-in-out infinite',
-				'glow': 'glow 3s ease-in-out infinite'
+				'glow': 'glow 3s ease-in-out infinite',
+				'shimmer': 'shimmer 6s linear infinite',
+				'gradient-shift': 'gradient-shift 8s ease infinite',
+				'aurora': 'aurora 14s ease-in-out infinite',
+				'spin-slow': 'spin-slow 24s linear infinite',
+				'fade-up': 'fade-up 0.7s ease-out both'
 			}
 		}
 	},

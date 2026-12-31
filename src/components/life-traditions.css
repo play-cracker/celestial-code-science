@@ -1,0 +1,82 @@
+.life-traditions > header p,
+.life-traditions-cycles > p {
+  color: var(--life-muted);
+  line-height: 1.6;
+}
+
+.life-traditions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 0.875rem;
+  margin-block: 1.25rem 1.75rem;
+}
+
+.life-traditions-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.05rem 1.15rem;
+  border: 1px solid var(--life-line);
+  border-radius: 0.9rem;
+  background: var(--site-white);
+}
+
+.life-traditions-card h3,
+.life-traditions-cycles h3 {
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.life-traditions-card p {
+  margin-block: 0.4rem 0.85rem;
+  color: var(--life-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.life-traditions-card dl { margin-top: auto; }
+
+.life-traditions-card dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding-block: 0.42rem;
+  border-top: 1px solid var(--life-line);
+  font-size: 0.83rem;
+}
+
+.life-traditions-card dt { color: var(--life-muted); }
+.life-traditions-card dd { font-weight: 600; text-align: right; }
+
+.life-traditions-cycles {
+  padding: clamp(0.9rem, 2.2vw, 1.6rem);
+  border: 1px solid var(--life-line);
+  border-radius: 0.95rem;
+  background: var(--site-lilac);
+}
+
+.life-traditions-cycles table {
+  width: 100%;
+  margin-top: 0.8rem;
+  border-collapse: collapse;
+  font-size: clamp(0.72rem, 2.2vw, 0.9rem);
+  text-align: left;
+}
+
+.life-traditions-cycles :is(th, td) {
+  padding: 0.55rem clamp(0.15rem, 1.2vw, 0.6rem);
+  border-bottom: 1px solid var(--life-line);
+  vertical-align: top;
+}
+
+.life-traditions-cycles tbody tr:last-child > * { border-bottom: 0; }
+
+.life-traditions-sources {
+  margin-top: 0.85rem;
+  color: var(--life-muted);
+  font-size: 0.85rem;
+}
+
+.life-traditions-sources summary { cursor: pointer; }
+.life-traditions-sources ul { margin: 0.65rem 0 0; padding-inline-start: 1.2rem; }
+.life-traditions-sources a { color: var(--life-accent); text-decoration: underline; }

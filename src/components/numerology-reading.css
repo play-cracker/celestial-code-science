@@ -1,0 +1,133 @@
+.numerology-tool { color: var(--site-ink); }
+
+.numerology-intro { margin-bottom: 24px; }
+.numerology-intro h2 {
+  font: 600 clamp(40px, 5.5vw, 66px)/.92 var(--site-display);
+  letter-spacing: -.05em;
+}
+
+.numerology-intro p {
+  margin-top: 10px;
+  max-width: 550px;
+  color: var(--site-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.numerology-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, .8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: clamp(12px, 2.5vw, 28px);
+}
+
+.numerology-form, .numerology-panel {
+  min-width: 0;
+  border: 1px solid var(--site-line);
+  border-radius: 16px;
+  padding: clamp(16px, 2.6vw, 28px);
+}
+
+.numerology-form { background: var(--site-white); }
+.numerology-panel { background: var(--site-lilac); }
+.numerology-form h3, .numerology-panel h3 {
+  margin-bottom: 16px;
+  font: 650 30px/1 var(--site-display);
+  letter-spacing: -.025em;
+}
+
+.numerology-panel h3 { scroll-margin-top: 105px; }
+.numerology-panel h3:focus { outline: none; }
+.numerology-field + .numerology-field { margin-top: 14px; }
+.numerology-field label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 650; }
+.numerology-field input {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid var(--site-line);
+  border-radius: 8px;
+  background-color: var(--site-paper);
+  color: var(--site-ink);
+  font-size: 16px;
+}
+
+.numerology-field input[aria-invalid='true'] { border-color: #a93753; }
+.numerology-field input::placeholder { color: var(--site-muted); opacity: .85; }
+.numerology-note, .numerology-error { margin-top: 6px; font-size: 12px; line-height: 1.55; }
+.numerology-note { color: var(--site-muted); }
+.numerology-error { color: #9a2848; }
+.numerology-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 16px 0 5px; }
+.numerology-actions .celestial-button { min-height: 44px; }
+.numerology-clear {
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  color: var(--site-violet);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.numerology-clear:hover { background: var(--site-lilac); }
+.numerology-panel-description { margin-bottom: 14px; max-width: 480px; color: var(--site-muted); font-size: 13px; line-height: 1.6; }
+.numerology-key {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.numerology-key > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px;
+  border: 1px solid var(--site-line);
+  border-radius: 7px;
+  background: var(--site-white);
+}
+
+.numerology-key dt { color: var(--site-violet); font: 700 23px/1 var(--site-display); }
+.numerology-key dd { white-space: nowrap; color: var(--site-muted); font-size: 11px; font-weight: 600; }
+.numerology-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.numerology-number-card {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--site-line);
+  border-radius: 9px;
+  background: var(--site-white);
+}
+
+.numerology-number-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.numerology-number-card h4 { margin: 6px 0; font: 650 23px/.95 var(--site-display); }
+.numerology-number-card p { color: var(--site-muted); font-size: 12px; line-height: 1.5; }
+.numerology-number-card .numerology-value { color: var(--site-violet); font: 600 44px/.83 var(--site-display); }
+.numerology-number-card .numerology-calculation { margin-bottom: 6px; color: var(--site-violet); font-size: 11px; font-weight: 600; }
+.numerology-breakdown { margin-top: 14px; }
+.numerology-breakdown summary, .numerology-method summary { color: var(--site-plum); font-size: 13px; font-weight: 650; cursor: pointer; }
+.numerology-breakdown ul { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.numerology-breakdown li {
+  display: flex;
+  gap: 4px;
+  padding: 3px 6px;
+  border: 1px solid var(--site-line);
+  border-radius: 6px;
+  background: var(--site-white);
+  font-size: 11px;
+}
+
+.numerology-breakdown b { color: var(--site-violet); }
+.numerology-method { margin-top: 18px; padding: 12px 0; border-block: 1px solid var(--site-line); }
+.numerology-method dl { display: grid; gap: 8px; margin: 10px 0 8px; }
+.numerology-method dt { color: var(--site-ink); font-size: 12px; font-weight: 650; }
+.numerology-method dd, .numerology-method p { max-width: 660px; color: var(--site-muted); font-size: 12px; line-height: 1.55; }
+.numerology-method a { text-decoration: underline; text-underline-offset: 2px; }
+
+@media (max-width: 720px) {
+  .numerology-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 390px) {
+  .numerology-number-card { padding: 9px; }
+  .numerology-number-card h4 { font-size: 21px; }
+}

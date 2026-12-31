@@ -1,0 +1,125 @@
+.astro-hub {
+  --astro-nav-top: 74px;
+  --astro-dock-height: 71px;
+  --astro-anchor-offset: calc(var(--astro-nav-top) + var(--astro-dock-height) + 12px);
+  --life-embedded-offset: calc(var(--astro-nav-top) + var(--astro-dock-height));
+}
+
+.astro-hub-main {
+  flex: 1;
+  min-width: 0;
+  padding-block: 37px clamp(45px, 7vw, 90px);
+}
+
+.astro-hub-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 28px;
+  margin-bottom: 22px;
+  padding: clamp(18px, 3.6vw, 40px);
+  border: 1px solid #d9ccdf;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 7% 0%, #f1dccb 4%, transparent 58%),
+    radial-gradient(ellipse at 94% 0%, #dfcde9 2%, transparent 69%), var(--site-lilac);
+}
+
+.astro-hub-header h1 {
+  font: 600 clamp(45px, 7vw, 90px)/.88 var(--site-display);
+  letter-spacing: -.058em;
+}
+
+.astro-hub-header p {
+  max-width: 410px;
+  color: var(--site-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.astro-hub-dock {
+  position: sticky;
+  top: var(--astro-nav-top);
+  z-index: 15;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  min-height: var(--astro-dock-height);
+  align-items: center;
+  padding: 7px;
+  border: 1px solid var(--site-line);
+  border-radius: 12px;
+  background: var(--site-paper);
+}
+
+.astro-hub-dock a {
+  display: flex;
+  min-width: 0;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 5px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--site-plum);
+  font-size: clamp(11px, 1.13vw, 13px);
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.astro-hub-dock a svg { flex: none; }
+.astro-hub-dock a:hover { background: var(--site-lilac); }
+.astro-hub-dock a[aria-current='page'] { background: var(--site-plum); color: var(--site-white); }
+
+.astro-hub-workspace {
+  min-width: 0;
+  margin-top: 27px;
+  scroll-margin-top: var(--astro-anchor-offset);
+}
+
+.astro-hub-workspace:focus { outline: none; }
+.astro-hub-pane[hidden] { display: none !important; }
+.astro-hub-pane > :is(section, div) { min-width: 0; }
+
+.astro-hub-pane .celestial-tool-intro h2 {
+  font-size: clamp(41px, 5.2vw, 67px);
+}
+
+.astro-hub-pane .celestial-kundli-summary h3 { scroll-margin-top: var(--astro-anchor-offset); }
+
+@media (max-width: 850px) {
+  .astro-hub-dock a svg { width: 16px; height: 16px; }
+  .astro-hub-dock a { gap: 4px; font-size: 11px; }
+}
+
+@media (max-width: 760px) {
+  .astro-hub { --astro-nav-top: 63px; --astro-dock-height: 105px; }
+  .astro-hub-main { padding-top: 23px; }
+  .astro-hub-header { margin-bottom: 12px; }
+  .astro-hub-header p { font-size: 14px; }
+  .astro-hub-dock { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .astro-hub-dock a { min-height: 42px; }
+  .astro-hub-workspace { margin-top: 21px; }
+}
+
+@media (max-width: 440px) {
+  .astro-hub-dock a svg { display: none; }
+}
+
+@media (max-width: 520px) {
+  .astro-hub[data-astro-tool='tarot'] {
+    --astro-dock-height: 110px;
+    --tarot-focus-offset: calc(var(--astro-nav-top) + 42px);
+  }
+  .astro-hub[data-astro-tool='tarot'] .astro-hub-dock { position: static; }
+  .astro-hub[data-astro-tool='tarot'] .astro-hub-dock a { min-height: 44px; }
+}
+
+@media print {
+  .astro-hub :is(.celestial-header, .celestial-footer, .astro-hub-header, .astro-hub-dock) { display: none !important; }
+  .astro-hub-main { width: 100%; padding: 0; }
+  .astro-hub-workspace { margin: 0; }
+}

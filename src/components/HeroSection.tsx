@@ -1,162 +1,107 @@
 
 import { Button } from '@/components/ui/button';
-import { Telescope, Star, Atom, ArrowRight, Sparkles, Calendar, MapPin } from 'lucide-react';
+import { Star, ArrowRight, Calendar, MessageCircle, ShieldCheck, Clock, Globe } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import ZodiacWheel from '@/components/ZodiacWheel';
+
+const WHATSAPP_URL = 'https://wa.me/919036544997?text=Hi%2C%20I%27d%20like%20to%20talk%20to%20an%20astrologer.';
 
 const HeroSection = () => {
-  const scrollToServices = () => {
-    const servicesSection = document.getElementById('services');
-    if (servicesSection) {
-      servicesSection.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const scrollToAbout = () => {
-    const aboutSection = document.getElementById('about');
-    if (aboutSection) {
-      aboutSection.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const scrollToContact = () => {
-    const contactSection = document.getElementById('contact');
-    if (contactSection) {
-      contactSection.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const trust = [
+    { icon: ShieldCheck, title: 'Verified, not viral', text: 'Every astrologer clears a 3-stage screening — credentials, blind tests, customer audits.' },
+    { icon: Clock, title: 'Answers in minutes', text: 'No appointments, no queues. Connect with an expert who is online right now.' },
+    { icon: Globe, title: 'In your language', text: 'Hindi, English, Tamil, Telugu, Bengali and more — your stars, your tongue.' },
+  ];
 
   return (
-    <section id="home" className="min-h-screen flex items-center justify-center relative celestial-bg pt-24 md:pt-28">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-cosmic-purple/20 rounded-full blur-3xl animate-float"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cosmic-blue/20 rounded-full blur-3xl animate-float" style={{ animationDelay: '1s' }}></div>
+    <section id="home" className="min-h-screen flex items-center relative celestial-bg pt-28 md:pt-32 pb-16 z-10">
+      {/* Soft luxe background glows */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-cosmic-amber/10 rounded-full blur-3xl animate-float"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cosmic-steel/20 rounded-full blur-3xl animate-float" style={{ animationDelay: '1s' }}></div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-        <div className="space-y-8">
-          {/* Main Tagline */}
-          <div className="space-y-4">
-            <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold leading-tight tracking-tight">
-              <span className="block bg-gradient-to-r from-cosmic-amber via-white to-cosmic-amber bg-clip-text text-transparent drop-shadow-2xl whitespace-nowrap">
-                Unlock the Secrets
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+        <div className="grid lg:grid-cols-2 gap-10 lg:gap-8 items-center">
+          {/* Left: copy */}
+          <div className="text-center lg:text-left space-y-7 animate-fade-up">
+            {/* Live status pill */}
+            <div className="inline-flex items-center gap-2 rounded-full border border-cosmic-amber/25 bg-cosmic-slate/40 px-4 py-1.5 text-sm text-muted-foreground backdrop-blur-sm font-sans">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400/70"></span>
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-400"></span>
               </span>
-              <span className="block text-white/90 text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-light mt-4 mb-4">
-                of your
-              </span>
-              <span className="block bg-gradient-to-r from-white via-cosmic-amber to-white bg-clip-text text-transparent animate-pulse drop-shadow-2xl">
-                Cosmic Destiny
-              </span>
+              <span className="text-foreground/90">Astrologers online now</span>
+            </div>
+
+            {/* Headline */}
+            <h1 className="font-display font-semibold leading-[1.05] text-5xl sm:text-6xl md:text-7xl">
+              <span className="block text-foreground">Talk to expert</span>
+              <span className="block gradient-text">astrologers, right now</span>
             </h1>
-          </div>
 
-          {/* Main description */}
-          <div className="space-y-4 relative mt-12 md:mt-16">
-            {/* Subtle decorative stars positioned around the text */}
-            <div className="absolute -top-4 -left-8 w-2 h-2 bg-cosmic-amber rounded-full animate-twinkle shadow-lg shadow-cosmic-amber/60 hidden md:block"></div>
-            <div className="absolute -top-2 -right-6 w-1 h-1 bg-white rounded-full animate-glow shadow-md shadow-white/50 hidden md:block" style={{animationDelay: '1s'}}></div>
-            <div className="absolute -bottom-2 left-4 w-1 h-1 bg-cosmic-amber rounded-full animate-twinkle shadow-sm shadow-cosmic-amber/60 hidden md:block" style={{animationDelay: '2s'}}></div>
-            
-            <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto">
-              Integrating astrological principles with scientific methodologies to enhance predictive accuracy
+            <p className="text-lg md:text-xl text-muted-foreground max-w-xl mx-auto lg:mx-0 leading-relaxed font-sans">
+              Real answers for love, career and life — guided by ancient wisdom and modern science. Chat instantly or read your free daily horoscope.
             </p>
-          </div>
 
-          {/* Feature icons */}
-          <div className="flex justify-center space-x-8 my-12">
-            <div className="flex flex-col items-center space-y-2 animate-float">
-              <Telescope className="h-12 w-12 text-cosmic-gold" />
-              <span className="text-sm text-muted-foreground">Scientific</span>
-            </div>
-            <div className="flex flex-col items-center space-y-2 animate-float" style={{ animationDelay: '0.5s' }}>
-              <Star className="h-12 w-12 text-cosmic-purple" />
-              <span className="text-sm text-muted-foreground">Mystical</span>
-            </div>
-            <div className="flex flex-col items-center space-y-2 animate-float" style={{ animationDelay: '1s' }}>
-              <Atom className="h-12 w-12 text-cosmic-blue" />
-              <span className="text-sm text-muted-foreground">Precise</span>
-            </div>
-          </div>
-
-          {/* Feature highlights section */}
-          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto my-12">
-            <div className="glass p-6 rounded-xl border border-cosmic-purple/30">
-              <div className="flex items-center space-x-3 mb-4">
-                <Calendar className="h-8 w-8 text-cosmic-gold" />
-                <h3 className="text-xl font-semibold gradient-text">Daily Horoscope</h3>
-              </div>
-              <p className="text-muted-foreground mb-4">
-                Get personalized daily predictions for all 12 zodiac signs. Discover what the stars have in store for your love, career, health, and finances.
-              </p>
-              <ul className="text-sm text-muted-foreground space-y-1 mb-4">
-                <li>• Love & Relationships</li>
-                <li>• Career & Finance</li>
-                <li>• Health & Wellness</li>
-                <li>• Lucky Numbers & Colors</li>
-              </ul>
+            {/* CTA buttons */}
+            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-1">
+              <a href={WHATSAPP_URL} target="_blank" rel="noreferrer">
+                <Button
+                  size="lg"
+                  className="group w-full sm:w-auto bg-gradient-to-r from-cosmic-goldDeep via-cosmic-amber to-cosmic-gold text-cosmic-navy font-semibold px-9 py-6 text-base rounded-full shadow-xl shadow-cosmic-amber/25 transition-all duration-300 hover:scale-[1.03] hover:shadow-cosmic-amber/40"
+                >
+                  <MessageCircle className="w-5 h-5 mr-2" />
+                  Chat with an Astrologer
+                  <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              </a>
               <Link to="/horoscope">
-                <Button variant="outline" className="w-full border-cosmic-gold text-cosmic-gold hover:bg-cosmic-gold hover:text-cosmic-navy">
-                  Check Your Horoscope
-                  <ArrowRight className="w-4 h-4 ml-2" />
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="group w-full sm:w-auto border border-cosmic-amber/50 bg-transparent hover:bg-cosmic-amber/10 text-cosmic-gold px-9 py-6 text-base rounded-full backdrop-blur-sm transition-all duration-300 hover:scale-[1.03]"
+                >
+                  <Calendar className="w-5 h-5 mr-2" />
+                  Read Today's Horoscope
                 </Button>
               </Link>
             </div>
 
-            <div className="glass p-6 rounded-xl border border-cosmic-blue/30">
-              <div className="flex items-center space-x-3 mb-4">
-                <MapPin className="h-8 w-8 text-cosmic-purple" />
-                <h3 className="text-xl font-semibold gradient-text">Kundali Analysis</h3>
-              </div>
-              <p className="text-muted-foreground mb-4">
-                Generate your complete birth chart with detailed planetary positions and house placements based on your birth details.
-              </p>
-              <ul className="text-sm text-muted-foreground space-y-1 mb-4">
-                <li>• Sun, Moon & Rising Signs</li>
-                <li>• Planetary Positions</li>
-                <li>• 12 House Analysis</li>
-                <li>• Personalized Insights</li>
-              </ul>
-              <Button 
-                variant="outline" 
-                className="w-full border-cosmic-purple text-cosmic-purple hover:bg-cosmic-purple hover:text-white"
-                onClick={scrollToContact}
-              >
-                Get Your Kundali Now
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
+            {/* Inline social proof */}
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-8 gap-y-3 pt-3 text-sm font-sans text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <Star className="h-4 w-4 fill-cosmic-gold text-cosmic-gold" />
+                <span className="font-semibold text-foreground">4.9</span> average rating
+              </span>
+              <span className="hidden sm:inline h-4 w-px bg-cosmic-amber/30"></span>
+              <span><span className="font-semibold text-foreground">10,000+</span> readings delivered</span>
+              <span className="hidden sm:inline h-4 w-px bg-cosmic-amber/30"></span>
+              <span><span className="font-semibold text-foreground">15+</span> years</span>
             </div>
           </div>
 
-          {/* Enhanced CTA buttons */}
-          <div className="flex flex-col sm:flex-row gap-6 justify-center">
-            <Button 
-              size="lg" 
-              className="group relative bg-gradient-to-r from-cosmic-purple to-cosmic-blue hover:from-cosmic-purple/80 hover:to-cosmic-blue/80 text-white px-10 py-6 text-lg font-semibold rounded-xl shadow-2xl border border-cosmic-purple/30 backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:shadow-cosmic-purple/25"
-              onClick={scrollToServices}
-            >
-              <Sparkles className="w-5 h-5 mr-2 group-hover:animate-pulse" />
-              Explore Services
-              <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
-              <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-cosmic-gold/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            </Button>
-            
-            <Button 
-              variant="outline" 
-              size="lg" 
-              className="group relative border-2 border-cosmic-gold bg-transparent hover:bg-cosmic-gold text-cosmic-gold hover:text-cosmic-navy px-10 py-6 text-lg font-semibold rounded-xl shadow-xl backdrop-blur-sm transition-all duration-300 hover:scale-105 hover:shadow-cosmic-gold/25"
-              onClick={scrollToAbout}
-            >
-              <Star className="w-5 h-5 mr-2 group-hover:animate-twinkle" />
-              Learn More
-              <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
-              <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-cosmic-purple/10 to-cosmic-blue/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            </Button>
+          {/* Right: rotating universe */}
+          <div className="relative animate-fade-up" style={{ animationDelay: '0.15s' }}>
+            <ZodiacWheel />
           </div>
+        </div>
 
-          {/* Subtitle */}
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Where ancient wisdom meets modern science to unlock the mysteries of your cosmic blueprint
-          </p>
+        {/* Trust cards */}
+        <div className="grid md:grid-cols-3 gap-5 max-w-5xl mx-auto pt-16">
+          {trust.map(({ icon: Icon, title, text }, i) => (
+            <div
+              key={title}
+              className="luxe-panel rounded-2xl p-6 text-left animate-fade-up"
+              style={{ animationDelay: `${0.1 + i * 0.08}s` }}
+            >
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-cosmic-amber/30 bg-cosmic-amber/10 mb-4">
+                <Icon className="h-5 w-5 text-cosmic-gold" />
+              </div>
+              <h3 className="text-lg font-display text-foreground mb-1.5">{title}</h3>
+              <p className="text-sm text-muted-foreground font-sans leading-relaxed">{text}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

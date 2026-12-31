@@ -1,0 +1,103 @@
+.kundli-match {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 960px;
+  margin-inline: auto;
+}
+
+.kundli-match h2,
+.kundli-match h3,
+.kundli-match-fields legend {
+  margin: 0;
+  color: var(--site-ink);
+  font-family: var(--site-display);
+  font-weight: 700;
+  line-height: 1.08;
+}
+
+.kundli-match-header h2 { font-size: clamp(2.3rem, 5vw, 3.3rem); }
+.kundli-match-header p { margin-top: .55rem; color: var(--site-muted); }
+.kundli-match-help { margin: 0; color: var(--site-muted); font-size: .88rem; }
+
+.kundli-match-partners,
+.kundli-match-moons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .9rem;
+}
+
+.kundli-match-partners { margin-block: .8rem 1rem; }
+.kundli-match-fields {
+  display: grid;
+  align-content: start;
+  gap: .8rem;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--site-line);
+  border-radius: .85rem;
+  background: var(--site-white);
+}
+
+.kundli-match-fields legend { padding-inline: .38rem; font-size: 1.45rem; }
+.kundli-match-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.kundli-match-fields label { display: flex; flex-direction: column; gap: .28rem; min-width: 0; color: var(--site-ink); font-size: .85rem; font-weight: 600; }
+.kundli-match-fields :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-inline-size: 0;
+  min-height: 2.65rem;
+  padding: .45rem .5rem;
+  border: 1px solid var(--site-line);
+  border-radius: .55rem;
+  background: var(--site-paper);
+  color: var(--site-ink);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.kundli-match-fields input::placeholder { color: var(--site-muted); }
+.kundli-match-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+.kundli-match-error { margin-block: 0 .75rem; color: #922b42; font-size: .9rem; }
+
+.kundli-match-result {
+  min-width: 0;
+  overflow: hidden;
+  scroll-margin-top: var(--astro-anchor-offset, 5.75rem);
+  border: 1px solid var(--site-line);
+  border-radius: .9rem;
+  background: var(--site-white);
+}
+
+.kundli-match-result:focus { outline: 2px solid var(--site-violet); outline-offset: 3px; }
+.kundli-match-total { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem 1.25rem; background: var(--site-lilac); }
+.kundli-match-total h3 { font-size: 1.9rem; }
+.kundli-match-total > div p { margin-top: .35rem; color: var(--site-muted); font-size: .9rem; }
+.kundli-match-number { margin: 0; white-space: nowrap; color: var(--site-plum); font-family: var(--site-display); font-size: clamp(1.2rem, 3vw, 1.65rem); font-weight: 700; }
+.kundli-match-number strong { font-size: clamp(2.25rem, 5vw, 3.5rem); line-height: 1; }
+.kundli-match-moons { margin: 0; padding: 1rem 1.25rem; }
+.kundli-match-moons dt { color: var(--site-muted); font-size: .76rem; font-weight: 600; letter-spacing: .045em; text-transform: uppercase; }
+.kundli-match-moons dd { margin: .18rem 0 0; color: var(--site-ink); }
+.kundli-match-result .kundli-match-help { padding: 0 1.25rem .75rem; }
+.kundli-match-table { width: 100%; border-collapse: collapse; text-align: left; color: var(--site-ink); }
+.kundli-match-table :is(th, td) { padding: .65rem 1.25rem; border-top: 1px solid var(--site-line); }
+.kundli-match-table thead { background: var(--site-paper); font-size: .82rem; }
+.kundli-match-table tbody th { font-weight: 400; }
+.kundli-match-table tbody th span { display: block; color: var(--site-muted); font-size: .82rem; }
+.kundli-match-table :is(th, td):last-child { text-align: right; white-space: nowrap; }
+.kundli-match-method { padding: .7rem .8rem; border: 1px solid var(--site-line); border-radius: .55rem; color: var(--site-muted); font-size: .86rem; }
+.kundli-match-method summary { cursor: pointer; color: var(--site-plum); font-weight: 600; }
+.kundli-match-method p { margin-top: .65rem; }
+.kundli-match-method a { color: var(--site-violet); text-decoration: underline; text-underline-offset: .2em; }
+
+@media (max-width: 640px) {
+  .kundli-match-partners { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 390px) {
+  .kundli-match-fields { padding: .7rem; }
+  .kundli-match-pair,
+  .kundli-match-moons { grid-template-columns: 1fr; }
+  .kundli-match-total,
+  .kundli-match-table :is(th, td) { padding-inline: .8rem; }
+}

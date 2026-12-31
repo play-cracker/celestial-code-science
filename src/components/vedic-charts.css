@@ -1,0 +1,231 @@
+.vedic-charts {
+  container-type: inline-size;
+  min-width: 0;
+  color: var(--site-ink);
+}
+
+.vedic-charts-header {
+  margin-bottom: 12px;
+}
+
+.vedic-charts .vedic-charts-title {
+  margin: 0;
+  font: 650 clamp(27px, 5.5cqi, 39px)/1.03 var(--site-display);
+  letter-spacing: -.025em;
+}
+
+.vedic-charts-header p,
+.vedic-charts-note,
+.vedic-chart-card-note {
+  margin: 5px 0 0;
+  color: var(--site-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.vedic-chart-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.vedic-chart-card {
+  container-type: inline-size;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(8px, 3cqi, 14px);
+  border: 1px solid var(--site-line);
+  border-radius: 14px;
+  background: var(--site-white);
+  break-inside: avoid;
+}
+
+.vedic-chart-caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--site-plum);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.vedic-chart-division {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--site-lilac);
+  color: var(--site-plum);
+  font-size: 10px;
+}
+
+.vedic-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(clamp(45px, 19cqi, 80px), 1fr));
+  grid-template-areas:
+    "pisces aries taurus gemini"
+    "aquarius centre centre cancer"
+    "capricorn centre centre leo"
+    "sagittarius scorpio libra virgo";
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--site-line);
+  border-radius: 9px;
+  background: var(--site-line);
+}
+
+.vedic-chart-cell {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: clamp(4px, 1.8cqi, 8px) 2px;
+  background: var(--site-paper);
+}
+
+.vedic-chart-cell[data-ascendant] {
+  background: var(--site-lilac);
+}
+
+.vedic-chart-sign {
+  color: var(--site-muted);
+  font-size: 10px;
+  font-size: clamp(9px, 3.3cqi, 12px);
+  font-weight: 620;
+  line-height: 1.3;
+}
+
+.vedic-chart-sign-short {
+  display: none;
+}
+
+.vedic-chart-placements {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+}
+
+.vedic-chart-placements > span {
+  display: flex;
+}
+
+.vedic-chart-planet,
+.vedic-chart-lagna {
+  padding: 1px clamp(3px, 1cqi, 6px);
+  border-radius: 4px;
+  font-size: 10px;
+  font-size: clamp(9px, 3.2cqi, 12px);
+  font-weight: 650;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.vedic-chart-planet {
+  background: var(--site-white);
+  color: var(--site-plum);
+}
+
+.vedic-chart-lagna {
+  background: var(--site-plum);
+  color: var(--site-white);
+}
+
+.vedic-chart-centre {
+  display: grid;
+  grid-area: centre;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: 5px;
+  background: radial-gradient(ellipse at center, var(--site-lilac), var(--site-white) 80%);
+  color: var(--site-violet);
+  text-align: center;
+}
+
+.vedic-chart-centre-symbol {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.vedic-chart-centre-label {
+  color: var(--site-plum);
+  font: 650 clamp(21px, 9cqi, 40px)/1 var(--site-display);
+  letter-spacing: -.03em;
+}
+
+.vedic-charts-note,
+.vedic-chart-card-note {
+  margin-top: 9px;
+}
+
+.vedic-chart-details {
+  margin-top: 10px;
+  border: 1px solid var(--site-line);
+  border-radius: 10px;
+  background: var(--site-white);
+}
+
+.vedic-chart-details summary {
+  min-height: 42px;
+  padding: 10px 12px;
+  color: var(--site-plum);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.vedic-chart-table-wrap {
+  overflow-x: auto;
+  border-top: 1px solid var(--site-line);
+}
+
+.vedic-chart-details :is(summary, .vedic-chart-table-wrap):focus-visible {
+  outline: 2px solid var(--site-violet);
+  outline-offset: 2px;
+}
+
+.vedic-chart-details table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12px;
+}
+
+.vedic-chart-details th,
+.vedic-chart-details td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--site-line);
+}
+
+.vedic-chart-details thead {
+  background: var(--site-lilac);
+  color: var(--site-plum);
+}
+
+.vedic-chart-details tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+@container (min-width: 35rem) {
+  .vedic-chart-cards[data-paired] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 20rem) {
+  .vedic-chart-sign-full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .vedic-chart-sign-short {
+    display: inline;
+  }
+}

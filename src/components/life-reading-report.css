@@ -1,0 +1,233 @@
+.life-report {
+  margin-top: clamp(46px, 7vw, 92px);
+  border-top: 1px solid var(--life-line);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.life-report-overview {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 30px 0 24px;
+}
+
+.life-report-title {
+  font: 600 clamp(36px, 4.7vw, 61px)/.94 var(--site-display);
+  letter-spacing: -.045em;
+}
+
+.life-report-header p { max-width: 580px; margin-top: 9px; color: var(--life-muted); }
+.life-report-actions, .life-report-filters { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.life-report-button {
+  display: inline-flex;
+  min-height: 39px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--life-line);
+  border-radius: 8px;
+  background: var(--site-white);
+  color: var(--life-plum);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.life-report-button:hover { border-color: var(--life-accent); }
+.life-report-button[aria-pressed='true'] { background: var(--life-plum); color: var(--site-white); }
+
+.life-report-nav {
+  position: sticky;
+  top: 74px;
+  z-index: 8;
+  display: flex;
+  overflow-x: auto;
+  gap: 3px;
+  padding: 8px 3px;
+  border-block: 1px solid var(--life-line);
+  background: var(--life-paper);
+  scrollbar-width: thin;
+  scrollbar-color: #b9a4ca transparent;
+}
+
+.life-report-nav a {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: 6px;
+  color: var(--life-plum);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.life-report-nav a:hover { background: var(--site-lilac); }
+.life-report-section { margin-top: 32px; padding: 24px 0 4px; scroll-margin-top: 139px; }
+.life-report-section:not(:first-of-type) { border-top: 1px solid var(--life-line); }
+.life-report-header { margin-bottom: 20px; }
+.life-report-section h3 { font: 650 28px/1.05 var(--site-display); letter-spacing: -.025em; }
+.life-report-section h3 + p { margin-top: 7px; }
+.life-report-card {
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid var(--life-line);
+  border-radius: 12px;
+  background: var(--site-white);
+  color: var(--life-ink);
+}
+
+.life-report-card p { color: var(--life-muted); }
+.life-report-card p + p { margin-top: 9px; }
+.life-report-meta { color: var(--life-accent); font-size: 11px; line-height: 1.55; font-weight: 650; letter-spacing: .035em; }
+.life-report-meta + h3 { margin-top: 6px; }
+.life-fit-count { margin-bottom: 9px; color: var(--life-accent); font-weight: 650; }
+.life-report-chapters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.life-report-chapters li { scroll-margin-top: 139px; }
+.life-report-chapters [data-checked='true'] { background: var(--site-lilac); border-color: #bbacc7; }
+.life-report-check { display: inline-flex; min-height: 32px; align-items: center; gap: 7px; margin-top: 8px; font-size: 12px; font-weight: 550; cursor: pointer; }
+.life-report-check input { width: 16px; height: 16px; accent-color: var(--life-accent); }
+
+.life-report-ahead { margin-top: 12px; }
+.life-report-ahead li {
+  display: grid;
+  grid-template-columns: minmax(115px, .24fr) minmax(0, 1fr);
+  gap: 9px 18px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--life-line);
+}
+.life-report-ahead p, .life-report-ahead small { color: var(--life-muted); }
+.life-report-ahead small { display: block; margin-top: 5px; font-size: 11px; }
+.life-report-bands { display: flex; gap: 3px; height: 16px; overflow: hidden; border-radius: 5px; }
+.life-report-bands span { flex: 1 0 0; min-width: 3px; background: #b8a0c7; }
+.life-report-bands span:nth-of-type(even) { background: #dbc5dc; }
+.life-report-bands span[data-current='true'] { background: var(--life-accent); }
+.life-report-map-scale { display: flex; justify-content: space-between; margin: 4px 0 12px; color: var(--life-muted); font-size: 11px; }
+.life-report-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(154px, 1fr)); gap: 8px; }
+.life-report-map a { position: relative; display: grid; gap: 4px; height: 100%; padding-block: 13px; background: var(--site-lilac); }
+.life-report-map a:hover { border-color: var(--life-accent); }
+.life-report-map a svg { position: absolute; top: 14px; right: 13px; color: var(--life-accent); }
+.life-report-map strong { padding-right: 11px; font-size: 13px; line-height: 1.4; }
+.life-report-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.life-report-columns .life-report-card:first-child { background: var(--site-lilac); }
+.life-report-columns .life-report-card:nth-child(2) { background: var(--site-peach); }
+.life-topic-basis { display: block; margin-top: 9px; color: var(--life-accent); font-size: 12px; }
+.life-topic-action { margin-top: 10px; border-top: 1px solid var(--life-line); }
+.life-topic-action summary {
+  min-height: 44px;
+  padding-block: 11px;
+  color: var(--life-plum);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+}
+.life-report-next { margin-top: 12px; background: var(--site-lilac); }
+.life-report-next h3 { margin-top: 5px; }
+.life-report-next .life-jump-link { min-height: 44px; }
+
+.life-dasha { display: grid; gap: 14px; }
+.life-dasha-current {
+  padding: clamp(17px, 3.1vw, 36px);
+  background: radial-gradient(ellipse at top right, #ece0f2, transparent 70%), var(--site-white);
+}
+.life-dasha-current h3 { font-size: clamp(31px, 4vw, 51px); }
+.life-dasha-current p.life-dasha-theme { color: var(--life-plum); font-size: 15px; font-weight: 650; }
+.life-dasha-context {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 22px;
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid var(--life-line);
+}
+.life-dasha-context dt { color: var(--life-plum); font-weight: 650; }
+.life-dasha-context dd { margin-top: 4px; color: var(--life-muted); }
+.life-dasha-nearby { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; }
+.life-dasha-history { margin-top: 16px; }
+.life-dasha-chapters { margin-top: 10px; border-top: 1px solid var(--life-line); }
+.life-dasha-chapters > li { border-bottom: 1px solid var(--life-line); }
+.life-dasha-chapters > li[data-current='true'] { background: var(--site-lilac); }
+.life-dasha-chapters details { padding-inline: 13px; }
+.life-dasha-chapters summary {
+  display: flex;
+  min-height: 48px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 10px;
+  padding-block: 8px;
+  color: var(--life-plum);
+  cursor: pointer;
+  list-style: none;
+}
+.life-dasha-chapters summary::-webkit-details-marker { display: none; }
+.life-dasha-chapters summary::before { content: '▸'; }
+.life-dasha-chapters details[open] > summary::before { content: '▾'; }
+.life-dasha-chapters summary > span { font-size: 12px; }
+.life-dasha-badge { padding: 1px 7px; border: 1px solid var(--life-line); border-radius: 100px; background: var(--site-white); }
+.life-dasha-chapters details > p { color: var(--life-muted); }
+.life-dasha-chapters ul { margin: 9px 0 14px; font-size: 13px; }
+.life-dasha-chapters ul li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 10px; padding: 6px 9px; }
+.life-dasha-chapters ul li[aria-current='true'] { border-radius: 6px; background: var(--site-white); color: var(--life-plum); }
+.life-dasha-method { color: var(--life-muted); font-size: 13px; }
+.life-dasha-method summary { min-height: 44px; padding-block: 10px; color: var(--life-accent); cursor: pointer; font-weight: 650; }
+.life-dasha-method p + p { margin-top: 5px; }
+.life-dasha-method a { color: var(--life-accent); text-decoration: underline; }
+
+.life-report-vedic { display: grid; gap: 20px; }
+.life-report-note { margin-top: 9px; color: var(--life-muted); font-size: 13px; }
+.life-report-note a { color: var(--life-accent); text-decoration: underline; text-underline-offset: 3px; }
+
+.life-report-faq { border-top: 1px solid var(--life-line); }
+.life-report-faq details { padding: 0 9px; border-bottom: 1px solid var(--life-line); }
+.life-report-faq summary { padding: 10px 0; color: var(--life-plum); font-weight: 600; cursor: pointer; }
+.life-report-faq p { max-width: 760px; margin: 0 8px 13px 17px; color: var(--life-muted); }
+.life-report-lucky { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px; }
+.life-report-lucky strong { font-size: 17px; line-height: 1.4; }
+.life-report-lucky p { margin-top: 4px; }
+.life-report-letter { margin-top: 10px; max-width: 760px; background: var(--site-peach); }
+.life-report-letter button { margin-top: 13px; }
+.life-report-question-form { max-width: 700px; }
+.life-report-question-form > label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 600; }
+.life-report-question-form > div { display: flex; align-items: center; gap: 6px; }
+.life-report-question-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 47px;
+  padding-inline: 11px;
+  border: 1px solid var(--life-line);
+  border-radius: 8px;
+  background: var(--site-white);
+  font-size: 16px;
+}
+.life-report-question-form button { min-height: 47px; }
+.life-report-answer { max-width: 700px; margin-top: 10px; padding: 12px; border-radius: 8px; background: var(--site-lilac); }
+.life-report-end { margin-top: 35px; padding-top: 20px; border-top: 1px solid var(--life-line); }
+
+@media (max-width: 760px) {
+  .life-report-nav { top: 63px; }
+  .life-report-section, .life-report-chapters li { scroll-margin-top: 125px; }
+  .life-report-chapters, .life-report-columns { grid-template-columns: minmax(0, 1fr); }
+  .life-dasha-context { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 430px) {
+  .life-report-ahead li { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media print {
+  .life-reading-page { background: white; }
+  .life-reading-page :is(.celestial-header, .celestial-footer, .life-jump-link, .life-private-link, .life-edit, .life-view-switch,
+    .life-report-nav, .life-report-actions, .life-report-filters, .life-report-check, .life-report-end,
+    .life-report-question-form, .life-report-letter button) { display: none !important; }
+  .life-reading-page .life-shell { width: 100%; }
+  .life-reading-page .life-main { padding: 0; }
+  .life-reading-page .life-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'intro chart' 'details chart'; }
+  .life-reading-page .life-layout--result { grid-template-areas: 'intro chart' 'summary chart' 'details chart'; }
+  .life-reading-page .life-intro h1 { font-size: 43pt; }
+  .life-reading-overview, .life-report-section, .life-report-card { break-inside: avoid; }
+  .life-report-section:has(.life-report-ahead) { break-inside: auto; }
+  .life-report { margin-top: 20px; }
+}

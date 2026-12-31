@@ -3,25 +3,330 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/lovable-uploads/bbf15d91-7554-427d-9cc3-d2f49689e521.png" type="image/png">
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Celestial Code - Unlock the Secrets of your Cosmic Destiny</title>
-    <meta name="description" content="Unlock the Secrets of your Cosmic Destiny - Integrating astrological principles with scientific methodologies to enhance predictive accuracy" />
+    <title>Celestial Code — Life Reading, Astrology &amp; Tarot</title>
+    <meta name="description" content="See the live sky, explore the planets on your birthday, and find daily horoscopes, tarot readings, and free Kundli charts." />
+    <meta name="theme-color" content="#f8f5ef" />
     <meta name="author" content="Celestial Code" />
 
-    <meta property="og:title" content="Celestial Code" />
-    <meta property="og:description" content="Unlock the Secrets of your Cosmic Destiny" />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link id="celestial-web-fonts" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet" media="print" />
 
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:title" content="Celestial Code" />
+    <meta property="og:description" content="Explore the live sky, your birthday chart, and daily readings." />
+    <meta property="og:type" content="website" />
+
+    <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Celestial Code" />
-    <meta name="twitter:description" content="Unlock the Secrets of your Cosmic Destiny" />
-    <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+    <meta name="twitter:description" content="Explore the live sky, your birthday chart, and daily readings." />
+
+    <style>
+      celestial-starfield, celestial-starfield canvas { display: block; }
+      celestial-starfield canvas { width: 100%; height: 100%; }
+
+      .celestial-loading {
+        --loading-scene-size: min(94vw, 73vh, 34rem);
+        --loading-scene-size: min(94vw, 73svh, 34rem);
+        --loading-dial-size: calc(var(--loading-scene-size) * .8);
+        position: fixed;
+        z-index: 100;
+        inset: 0;
+        display: grid;
+        isolation: isolate;
+        align-content: center;
+        justify-items: center;
+        gap: 1rem;
+        color: #39244d;
+        background: radial-gradient(ellipse at center, #fffcf4 8%, transparent 70%), linear-gradient(135deg, #eee5f4, #f7ede1);
+        font: 600 .875rem/1.4 Inter, system-ui, sans-serif;
+        text-align: center;
+      }
+
+      .celestial-loading[data-ready] {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity .28s ease-out, visibility 0s linear .28s;
+      }
+
+      .celestial-loading__stars {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(circle at 8% 34%, #9777a480 1px, transparent 1.8px),
+          radial-gradient(circle at 14% 76%, #9777a480 1px, transparent 1.8px),
+          radial-gradient(circle at 18% 56%, #b393758f 1px, transparent 1.8px),
+          radial-gradient(circle at 23% 14%, #9777a480 1px, transparent 1.8px),
+          radial-gradient(circle at 32% 85%, #b393758f 1px, transparent 1.8px),
+          radial-gradient(circle at 37% 25%, #9777a480 1px, transparent 1.8px),
+          radial-gradient(circle at 51% 12%, #9777a480 1px, transparent 1.8px),
+          radial-gradient(circle at 62% 21%, #b393758f 1px, transparent 1.8px),
+          radial-gradient(circle at 64% 82%, #9777a480 1px, transparent 1.8px),
+          radial-gradient(circle at 75% 71%, #9777a480 1px, transparent 1.8px),
+          radial-gradient(circle at 80% 13%, #9777a480 1px, transparent 1.8px),
+          radial-gradient(circle at 83% 50%, #b393758f 1px, transparent 1.8px),
+          radial-gradient(circle at 89% 77%, #9777a480 1px, transparent 1.8px),
+          radial-gradient(circle at 94% 41%, #9777a480 1px, transparent 1.8px);
+      }
+
+      .celestial-loading__star {
+        position: absolute;
+        inset: var(--y) auto auto var(--x);
+        width: clamp(6px, 1.4vw, 12px);
+        aspect-ratio: 1;
+        clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+        background: #936da6;
+        opacity: .55;
+        animation: celestial-loading-twinkle 3.2s var(--phase) ease-in-out infinite alternate;
+      }
+
+      .celestial-loading__star:nth-of-type(even) { background: #b78957; }
+
+      .celestial-loading__stars celestial-starfield {
+        position: absolute;
+        inset: 0;
+        mask-image: radial-gradient(circle at 50% calc(50% - 1.1rem), transparent calc(var(--loading-dial-size) * .34), #000 calc(var(--loading-dial-size) * .57));
+      }
+
+      .celestial-loading__scene {
+        position: relative;
+        display: grid;
+        width: var(--loading-scene-size);
+        aspect-ratio: 1;
+        place-items: center;
+      }
+
+      .celestial-loading__orbit {
+        position: absolute;
+        inset: var(--track-inset);
+        border: 1px solid #9c7fa044;
+        border-radius: 50%;
+        pointer-events: none;
+        transform: rotate(var(--phase));
+        animation: celestial-loading-orbit var(--period) linear infinite;
+      }
+
+      .celestial-loading__orbit--inner {
+        --track-inset: 6.5%;
+        --phase: 40deg;
+        --period: 8s;
+        --planet-size: clamp(8px, 2.4vw, 14px);
+        --planet-light: #ebc8e4;
+        --planet-color: #9e73aa;
+        --planet-shadow: #613f74;
+      }
+
+      .celestial-loading__orbit--middle {
+        --track-inset: 3.8%;
+        --phase: 235deg;
+        --period: 11s;
+        --planet-size: clamp(7px, 1.9vw, 12px);
+        --planet-light: #e1e8ef;
+        --planet-color: #8b9db1;
+        --planet-shadow: #546885;
+        animation-direction: reverse;
+      }
+
+      .celestial-loading__orbit--outer {
+        --track-inset: 1.8%;
+        --phase: 300deg;
+        --period: 14s;
+        --planet-size: clamp(9px, 2.8vw, 16px);
+        --planet-light: #ffead0;
+        --planet-color: #d4a170;
+        --planet-shadow: #9b6847;
+        border-color: #bd9a785c;
+      }
+
+      .celestial-loading__planet {
+        position: absolute;
+        inset: 0 auto auto 50%;
+        width: var(--planet-size);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: radial-gradient(circle at 32% 24%, var(--planet-light), var(--planet-color) 47%, var(--planet-shadow) 100%);
+        box-shadow: 0 0 8px #73527933;
+        transform: translate(-50%, -50%);
+      }
+
+      .celestial-loading__orbit--outer .celestial-loading__planet::after {
+        position: absolute;
+        inset: 33% -25%;
+        border: 1px solid #9d704a;
+        border-radius: 50%;
+        transform: rotate(-30deg);
+        content: '';
+      }
+
+      .celestial-loading__dial {
+        position: relative;
+        display: grid;
+        width: var(--loading-dial-size);
+        aspect-ratio: 1;
+        place-items: center;
+      }
+
+      .celestial-loading__wheel {
+        position: absolute;
+        inset: 0;
+        border: 1px solid #b8a4be;
+        border-radius: 50%;
+        background: radial-gradient(circle closest-side, #fffcf400 69%, #e6d7ec70 71%, #f8eee650 100%);
+        animation: celestial-loading-turn 16s linear infinite;
+      }
+
+      .celestial-loading__wheel::before,
+      .celestial-loading__wheel::after {
+        position: absolute;
+        border-radius: 50%;
+        content: '';
+      }
+
+      .celestial-loading__wheel::before {
+        inset: 0;
+        background: repeating-conic-gradient(from 15deg, #b8a4be 0 .55deg, transparent .55deg 30deg);
+        mask-image: radial-gradient(circle closest-side, transparent 71%, #000 71.6%);
+      }
+
+      .celestial-loading__wheel::after { inset: 14%; border: 1px solid #b8a4be; }
+
+      .celestial-loading__wheel span {
+        position: absolute;
+        inset: 50% auto auto 50%;
+        font: 400 clamp(1rem, 5vw, 1.75rem)/1 'Segoe UI Symbol', 'Apple Symbols', Georgia, serif;
+        font-variant-emoji: text;
+        transform: translate(-50%, -50%) rotate(calc(var(--sign) * 30deg)) translateY(calc(var(--loading-dial-size) * -.43)) rotate(calc(var(--sign) * -30deg));
+      }
+
+      .celestial-loading__wheel span:nth-child(3n + 1) { color: #956039; }
+
+      .celestial-loading__logo {
+        position: relative;
+        width: 57%;
+        aspect-ratio: 2.7;
+        overflow: hidden;
+      }
+
+      .celestial-loading__logo img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scale(1.1);
+      }
+
+      .celestial-loading__status { margin: 0; color: #665a6d; }
+      .celestial-loading__failure, .celestial-loading__retry { display: none; }
+      .celestial-loading[data-failed] .celestial-loading__pending { display: none; }
+      .celestial-loading[data-failed] .celestial-loading__failure,
+      .celestial-loading[data-failed] .celestial-loading__retry { display: block; }
+
+      .celestial-loading__retry {
+        min-height: 44px;
+        padding: .5rem 1rem;
+        border: 1px solid #39244d;
+        border-radius: .5rem;
+        color: #fffcf8;
+        background: #39244d;
+        cursor: pointer;
+        font: inherit;
+      }
+
+      .celestial-loading:is([data-ready], [data-failed]) :is(.celestial-loading__wheel, .celestial-loading__orbit, .celestial-loading__star) {
+        animation-play-state: paused;
+      }
+
+      @keyframes celestial-loading-turn { to { transform: rotate(1turn); } }
+      @keyframes celestial-loading-orbit { to { transform: rotate(calc(var(--phase) + 1turn)); } }
+      @keyframes celestial-loading-twinkle {
+        from { opacity: .28; transform: scale(.78); }
+        to { opacity: .82; transform: scale(1.1); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .celestial-loading[data-ready] { transition: none; }
+        :is(.celestial-loading__wheel, .celestial-loading__orbit, .celestial-loading__star) { animation: none; }
+      }
+    </style>
+    <script src="/connected-stars.js" async></script>
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="celestial-loading" class="celestial-loading">
+      <div class="celestial-loading__stars" aria-hidden="true">
+        <celestial-starfield data-tone="light"></celestial-starfield>
+        <span class="celestial-loading__star" style="--x: 12%; --y: 23%; --phase: -1s"></span>
+        <span class="celestial-loading__star" style="--x: 26%; --y: 32%; --phase: -2.7s"></span>
+        <span class="celestial-loading__star" style="--x: 22%; --y: 71%; --phase: -.2s"></span>
+        <span class="celestial-loading__star" style="--x: 47%; --y: 16%; --phase: -1.7s"></span>
+        <span class="celestial-loading__star" style="--x: 72%; --y: 24%; --phase: -3s"></span>
+        <span class="celestial-loading__star" style="--x: 87%; --y: 32%; --phase: -.6s"></span>
+        <span class="celestial-loading__star" style="--x: 77%; --y: 76%; --phase: -2s"></span>
+        <span class="celestial-loading__star" style="--x: 93%; --y: 63%; --phase: -1.3s"></span>
+      </div>
+      <div class="celestial-loading__scene">
+        <div class="celestial-loading__orbit celestial-loading__orbit--inner" aria-hidden="true"><span class="celestial-loading__planet"></span></div>
+        <div class="celestial-loading__orbit celestial-loading__orbit--middle" aria-hidden="true"><span class="celestial-loading__planet"></span></div>
+        <div class="celestial-loading__orbit celestial-loading__orbit--outer" aria-hidden="true"><span class="celestial-loading__planet"></span></div>
+        <div class="celestial-loading__dial">
+          <div class="celestial-loading__wheel" aria-hidden="true">
+            <span style="--sign: 0">♈︎</span><span style="--sign: 1">♉︎</span>
+            <span style="--sign: 2">♊︎</span><span style="--sign: 3">♋︎</span>
+            <span style="--sign: 4">♌︎</span><span style="--sign: 5">♍︎</span>
+            <span style="--sign: 6">♎︎</span><span style="--sign: 7">♏︎</span>
+            <span style="--sign: 8">♐︎</span><span style="--sign: 9">♑︎</span>
+            <span style="--sign: 10">♒︎</span><span style="--sign: 11">♓︎</span>
+          </div>
+          <div class="celestial-loading__logo">
+            <img src="/images/celestial-code-logo.webp" width="1775" height="886" alt="Celestial Code" />
+          </div>
+        </div>
+      </div>
+      <p class="celestial-loading__status" role="status">
+        <span class="celestial-loading__pending">Loading…</span>
+        <span class="celestial-loading__failure">Celestial Code couldn’t load.</span>
+      </p>
+      <button id="celestial-loading-retry" class="celestial-loading__retry" type="button">Reload page</button>
+      <noscript>
+        <style>
+          :is(.celestial-loading__wheel, .celestial-loading__orbit, .celestial-loading__star) { animation: none; }
+          .celestial-loading__status { display: none; }
+        </style>
+        <p>Enable JavaScript to open Celestial Code.</p>
+      </noscript>
+    </div>
+    <div id="root" aria-busy="true" inert></div>
+    <script>
+      {
+        const loading = document.getElementById('celestial-loading');
+        const root = document.getElementById('root');
+        const fonts = document.getElementById('celestial-web-fonts');
+
+        loading.dataset.visibleSince = String(performance.now());
+
+        function applyFonts() { fonts.media = 'all'; }
+        if (fonts.sheet) applyFonts();
+        else fonts.addEventListener('load', applyFonts, { once: true });
+
+        function showLoadError() {
+          loading.removeAttribute('data-ready');
+          loading.removeAttribute('aria-hidden');
+          loading.setAttribute('data-failed', '');
+          root.setAttribute('aria-busy', 'false');
+          root.setAttribute('inert', '');
+        }
+
+        window.addEventListener('error', (event) => {
+          if (event.target instanceof HTMLScriptElement && event.target.type === 'module') showLoadError();
+        }, true);
+        window.addEventListener('vite:preloadError', showLoadError);
+        document.getElementById('celestial-loading-retry').addEventListener('click', () => window.location.reload());
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

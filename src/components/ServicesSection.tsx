@@ -61,12 +61,14 @@ const ServicesSection = () => {
   ];
 
   return (
-    <section id="services" className="py-20 relative">
+    <section id="services" className="py-20 relative z-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold gradient-text mb-4">Our Services</h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Bridging the gap between ancient astrological wisdom and modern scientific methodology
+          <span className="inline-block text-xs uppercase tracking-[0.35em] text-cosmic-gold/80 font-sans mb-4">What we offer</span>
+          <h2 className="text-4xl md:text-5xl font-display gradient-text mb-4">Our Services</h2>
+          <div className="gold-divider w-24 mx-auto mb-5"></div>
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto font-sans">
+            Bridging ancient astrological wisdom with modern scientific methodology.
           </p>
         </div>
 
@@ -74,12 +76,15 @@ const ServicesSection = () => {
           {services.map((service, index) => (
             <Card 
               key={service.title} 
-              className="glass hover:bg-white/20 transition-all duration-300 border-cosmic-amber/30"
+              className="group luxe-panel rounded-2xl transition-all duration-300 hover:-translate-y-1.5 hover:border-cosmic-amber/45 hover:shadow-2xl hover:shadow-cosmic-amber/10 animate-fade-up"
+              style={{ animationDelay: `${index * 0.06}s` }}
             >
               <CardHeader>
                 <div className="flex items-center space-x-3 mb-3">
-                  <service.icon className="h-8 w-8 text-cosmic-amber" />
-                  <CardTitle className="text-xl">{service.title}</CardTitle>
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-cosmic-amber/25 to-cosmic-goldDeep/20 border border-cosmic-amber/30 group-hover:from-cosmic-amber/40 transition-colors">
+                    <service.icon className="h-6 w-6 text-cosmic-gold" />
+                  </div>
+                  <CardTitle className="text-xl font-display">{service.title}</CardTitle>
                 </div>
                 <CardDescription className="text-muted-foreground">
                   {service.description}
@@ -88,9 +93,9 @@ const ServicesSection = () => {
               <CardContent>
                 <ul className="space-y-2">
                   {service.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-center space-x-2 text-sm">
-                      <div className="w-1.5 h-1.5 bg-cosmic-amber rounded-full"></div>
-                      <span>{feature}</span>
+                    <li key={idx} className="flex items-center space-x-2 text-sm font-sans">
+                      <div className="w-1.5 h-1.5 bg-cosmic-gold rounded-full"></div>
+                      <span className="text-muted-foreground">{feature}</span>
                     </li>
                   ))}
                 </ul>
