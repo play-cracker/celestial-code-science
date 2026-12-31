@@ -1,5 +1,5 @@
 
-import { ArrowUpRight, Briefcase, ChartBar, Clock, FileText, History, MapPin, MessageCircle, TrendingUp, Users } from 'lucide-react';
+import { ArrowUpRight, Briefcase, ChartBar, ChevronDown, Clock, FileText, History, MapPin, MessageCircle, TrendingUp, Users } from 'lucide-react';
 import { whatsappLink } from '@/lib/consultation';
 
 const services = [
@@ -61,18 +61,23 @@ const services = [
 
 export default function ServicesSection() {
   return (
-    <section className="cc-home-services" id="services" aria-labelledby="cc-services-title">
-      <div className="celestial-shell">
+    <section className="cc-home-services celestial-shell" id="services" aria-labelledby="cc-services-title">
+      <div className="cc-home-services__heading">
         <h2 className="cc-home-display" id="cc-services-title">Our Services</h2>
         <p className="cc-home-services__intro">Explore personal readings, relationship astrology, and one-on-one consultations.</p>
-        <div className="cc-home-services__grid">
-          {services.map(({ icon: Icon, title, description, features }) => (
-            <article className="cc-home-service" key={title}>
-              <header>
-                <Icon size={23} strokeWidth={1.6} aria-hidden="true" />
-                <h3>{title}</h3>
-              </header>
-              <p>{description}</p>
+      </div>
+      <div className="cc-home-services__grid">
+        {services.map(({ icon: Icon, title, description, features }) => (
+          <details className="cc-home-service" name="celestial-services" key={title}>
+            <summary>
+              <span className="cc-home-service__icon" aria-hidden="true"><Icon size={18} strokeWidth={1.65} /></span>
+              <span className="cc-home-service__preview">
+                <strong>{title}</strong>
+                <span>{description}</span>
+              </span>
+              <ChevronDown className="cc-home-service__chevron" size={15} aria-hidden="true" />
+            </summary>
+            <div className="cc-home-service__details">
               <ul role="list">
                 {features.map((feature) => <li key={feature}>{feature}</li>)}
               </ul>
@@ -84,9 +89,9 @@ export default function ServicesSection() {
               >
                 Enquire on WhatsApp <ArrowUpRight size={15} aria-hidden="true" />
               </a>
-            </article>
-          ))}
-        </div>
+            </div>
+          </details>
+        ))}
       </div>
     </section>
   );
