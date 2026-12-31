@@ -4,6 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import AnimatedStars from "./components/AnimatedStars";
 import { SiteMusicProvider } from "./components/SiteMusic";
 import Index from "./pages/Index";
 import Horoscope from "./pages/Horoscope";
@@ -78,6 +79,7 @@ const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
+        <AnimatedStars className="celestial-page__stars" scene="page" tone="light" />
         <Toaster />
         <Sonner />
         <SiteMusicProvider ready={siteReady}>

@@ -15,6 +15,15 @@
 
 body { background: var(--site-paper); }
 
+#root { isolation: isolate; }
+
+.celestial-page__stars {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
 .celestial-site {
   --background: 40 39% 95%;
   --foreground: 265 31% 18%;
@@ -32,7 +41,6 @@ body { background: var(--site-paper); }
   --input: 318 13% 85%;
   --ring: 272 32% 39%;
   min-height: 100vh;
-  background-color: var(--site-paper);
   color: var(--site-ink);
   color-scheme: light;
   font-family: var(--site-body);
@@ -212,15 +220,6 @@ body { background: var(--site-paper); }
 .celestial-footer-links a { display: inline-flex; min-height: 36px; align-items: center; color: var(--site-muted); font-size: 13px; }
 .celestial-footer-links a:hover { color: var(--site-violet); text-decoration: underline; text-underline-offset: 4px; }
 .celestial-footer-copy { margin-top: 16px; padding-top: 15px; border-top: 1px solid #dcd0dc; color: var(--site-muted); font-size: 11px; }
-
-.celestial-home { isolation: isolate; }
-
-.celestial-home__stars {
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-}
 
 .celestial-home-hero {
   padding-block: clamp(42px, 5vw, 72px) clamp(52px, 6vw, 86px);

@@ -3,7 +3,6 @@ import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
-import AnimatedStars from '@/components/AnimatedStars';
 import LifeSkyChart from '@/components/LifeSkyChart';
 import CelestialHomeSections from '@/components/CelestialHomeSections';
 
@@ -33,7 +32,6 @@ function HomeSky() {
 export default function Index() {
   return (
     <div className="celestial-site celestial-home">
-      <AnimatedStars className="celestial-home__stars" tone="light" />
       <Navigation />
       <main id="main-content" tabIndex={-1}>
         <div className="celestial-home-hero">
