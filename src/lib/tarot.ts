@@ -218,7 +218,7 @@ const deckDefinitions: DeckDefinition[] = [
     description: 'A historic French tradition with Justice VIII, Force XI and an unnumbered Le Mat.',
     symbol: '❋',
     usesReversals: true,
-    artworkCredit: 'Jean-Pierre Payen, 1713 design, c. 1760 printing. Public-domain artwork from Yale Library.',
+    artworkCredit: 'Jean-Pierre Payen, 1713 design, c. 1760 printing. Courtesy of the Yale University Library.',
     suits: ['Bâtons', 'Coupes', 'Épées', 'Deniers'],
     court: ['Valet', 'Cavalier', 'Reine', 'Roi'],
     majorTitles: marseilleMajors,
