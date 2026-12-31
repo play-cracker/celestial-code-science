@@ -2,6 +2,7 @@ import { ArrowUpRight, Mail, MessageCircle, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { astrologyToolPath } from '@/lib/astrologyTools';
 import { contactEmail, contactPhone, contactPhoneLink, privateLifeReadingLink, privateSessionLink, whatsappLink } from '@/lib/consultation';
+import AboutSection from './AboutSection';
 import ServicesSection from './ServicesSection';
 import './celestial-home-sections.css';
 
@@ -83,26 +84,7 @@ export default function CelestialHomeSections() {
 
       <ServicesSection />
 
-      <section className="cc-home-about celestial-shell" id="about" aria-labelledby="cc-about-title">
-        <div className="cc-home-about__picture">
-          <img src="/images/celestial-observatory.webp" alt="An antique armillary sphere on a plum linen backdrop" loading="lazy" decoding="async" />
-        </div>
-        <div className="cc-home-about__body">
-          <p className="celestial-kicker">About Celestial Code</p>
-          <h2 className="cc-home-display" id="cc-about-title">The sky is a <em>starting point.</em></h2>
-          <p>Celestial Code brings Vedic and Western astrology together with tarot. Start with the sky on a particular day, or bring a question you’d like to think through.</p>
-          <dl className="cc-home-about__notes">
-            <div>
-              <dt>How we map the sky</dt>
-              <dd>The interactive chart calculates where the Sun, Moon, and planets sit along the zodiac at a given time.</dd>
-            </div>
-            <div>
-              <dt>How to use a reading</dt>
-              <dd>Use the prompts to notice what resonates, wherever you are in your own story.</dd>
-            </div>
-          </dl>
-        </div>
-      </section>
+      <AboutSection />
 
       <section className="cc-home-contact celestial-shell" id="contact" aria-labelledby="cc-contact-title">
         <div className="cc-home-contact__panel">

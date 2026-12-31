@@ -45,7 +45,7 @@ body { background: var(--site-paper); }
 }
 
 .celestial-site #main-content:focus { outline: none; }
-.celestial-site :is(#main-content, #tools, #services, #about, #contact) { scroll-margin-top: 86px; }
+.celestial-site :is(#main-content, #tools, #services, #about, #methodology, #contact) { scroll-margin-top: 86px; }
 
 .celestial-shell {
   width: min(calc(100% - 84px), 1248px);
