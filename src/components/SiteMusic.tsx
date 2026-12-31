@@ -2,9 +2,9 @@ import { createContext, useContext, useEffect, useRef, useState, type PropsWithC
 import { Volume2, VolumeX } from 'lucide-react';
 
 const preferenceKey = 'celestial-site-music';
-const SiteMusicContext = createContext<{ playing: boolean; toggle: () => void } | null>(null);
+const SiteMusicContext = createContext<{ enabled: boolean; playing: boolean; toggle: () => void } | null>(null);
 
-function autoplayEnabled() {
+function readPreference() {
   try {
     return window.localStorage.getItem(preferenceKey) !== 'off';
   } catch {
@@ -21,25 +21,49 @@ function savePreference(enabled: boolean) {
 }
 
 function play(player: HTMLAudioElement) {
-  // The play button remains available when the browser blocks autoplay.
   void player.play().catch(() => undefined);
 }
 
 export function SiteMusicProvider({ children, ready }: PropsWithChildren<{ ready: boolean }>) {
   const audio = useRef<HTMLAudioElement>(null);
+  const [enabled, setEnabled] = useState(readPreference);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    if (ready && audio.current && autoplayEnabled()) play(audio.current);
-  }, [ready]);
+    const player = audio.current;
+    if (!ready || !enabled || !player?.paused) return;
+
+    const playAfterInteraction = (event: Event) => {
+      if (!event.isTrusted || !player.paused) return;
+      if (event.target instanceof Element && event.target.closest('.celestial-music-toggle')) return;
+      play(player);
+    };
+
+    const stopListening = () => {
+      window.removeEventListener('click', playAfterInteraction, true);
+      window.removeEventListener('keydown', playAfterInteraction, true);
+    };
+
+    // Keep the first real interaction available if the browser blocks autoplay.
+    window.addEventListener('click', playAfterInteraction, true);
+    window.addEventListener('keydown', playAfterInteraction, true);
+    player.addEventListener('playing', stopListening, { once: true });
+    play(player);
+
+    return () => {
+      stopListening();
+      player.removeEventListener('playing', stopListening);
+    };
+  }, [enabled, ready]);
 
   function toggle() {
     const player = audio.current;
     if (!player) return;
 
-    const shouldPlay = player.paused;
-    savePreference(shouldPlay);
-    if (shouldPlay) {
+    const nextEnabled = !enabled;
+    setEnabled(nextEnabled);
+    savePreference(nextEnabled);
+    if (nextEnabled) {
       play(player);
     } else {
       player.pause();
@@ -47,10 +71,10 @@ export function SiteMusicProvider({ children, ready }: PropsWithChildren<{ ready
   }
 
   return (
-    <SiteMusicContext.Provider value={{ playing, toggle }}>
+    <SiteMusicContext.Provider value={{ enabled, playing, toggle }}>
       <audio
         ref={audio}
-        src="/audio/celestial-ambient.mp3"
+        src="/audio/celestial-melody.mp3"
         loop
         preload="none"
         hidden
@@ -67,13 +91,14 @@ export function SiteMusicButton() {
   const music = useContext(SiteMusicContext);
   if (!music) return null;
 
-  const label = music.playing ? 'Pause background music' : 'Play background music';
-  const Icon = music.playing ? Volume2 : VolumeX;
+  const label = music.enabled ? 'Turn off background music' : 'Turn on background music';
+  const Icon = music.enabled ? Volume2 : VolumeX;
   return (
     <button
       type="button"
       className="celestial-music-toggle"
-      aria-label={label}
+      aria-label="Background music"
+      aria-pressed={music.enabled}
       title={label}
       data-playing={music.playing}
       onClick={music.toggle}
