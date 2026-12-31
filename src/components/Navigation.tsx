@@ -3,6 +3,7 @@ import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { privateSessionLink } from '@/lib/consultation';
 import Logo from './Logo';
+import { SiteMusicButton } from './SiteMusic';
 
 export function CelestialBrand() {
   return (
@@ -55,6 +56,7 @@ export default function Navigation() {
             <Link className="celestial-nav-link" to="/#about" onClick={() => setOpen(false)}>About</Link>
             <Link className="celestial-nav-link" to="/#contact" onClick={() => setOpen(false)}>Contact</Link>
           </nav>
+          <SiteMusicButton />
           <a className="celestial-nav-contact" href={privateSessionLink} target="_blank" rel="noopener noreferrer">
             Private session <ArrowUpRight size={15} aria-hidden="true" />
           </a>

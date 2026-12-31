@@ -115,6 +115,23 @@ body { background: var(--site-paper); }
 .celestial-nav-contact:hover { border-color: var(--site-violet); background: var(--site-violet); }
 .celestial-menu-toggle { display: none; }
 
+.celestial-music-toggle {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--site-line);
+  border-radius: 50%;
+  color: var(--site-violet);
+}
+
+.celestial-music-toggle:hover,
+.celestial-music-toggle[data-playing="true"] {
+  border-color: #d5c7df;
+  background: var(--site-lilac);
+}
+
 .celestial-skip {
   position: absolute;
   top: 8px;
@@ -358,6 +375,7 @@ body { background: var(--site-paper); }
 
 @media (max-width: 1000px) {
   .celestial-shell { width: calc(100% - 54px); }
+  .celestial-header-actions, .celestial-navigation { gap: clamp(12px, 1.7vw, 22px); }
   .celestial-home-grid { gap: 30px; }
   .celestial-home-actions { gap: 5px 15px; }
 }
@@ -402,6 +420,13 @@ body { background: var(--site-paper); }
   .celestial-home-lede { margin-top: 18px; }
   .celestial-home-actions { margin-top: 16px; }
   .celestial-footer-links { gap: 2px 19px; }
+}
+
+@media (max-width: 380px) {
+  .celestial-header-inner { width: calc(100% - 24px); gap: 6px; }
+  .celestial-header-actions { gap: 5px; }
+  .celestial-header .celestial-brand { width: clamp(92px, 29vw, 108px); }
+  .celestial-nav-contact { padding-inline: 7px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
