@@ -51,6 +51,7 @@ export default function Navigation() {
           </button>
           <nav className="celestial-navigation" id="celestial-primary-navigation" aria-label="Main navigation" data-open={open}>
             <NavLink className="celestial-nav-link" to="/astrology" onClick={() => setOpen(false)}>Astrology Hub</NavLink>
+            <Link className="celestial-nav-link" to="/#services" onClick={() => setOpen(false)}>Services</Link>
             <Link className="celestial-nav-link" to="/#about" onClick={() => setOpen(false)}>About</Link>
             <Link className="celestial-nav-link" to="/#contact" onClick={() => setOpen(false)}>Contact</Link>
           </nav>

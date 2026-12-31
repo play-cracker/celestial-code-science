@@ -204,6 +204,98 @@
   transform: translate(2px, -2px);
 }
 
+.cc-home-services {
+  --service-accent: #f3ccaa;
+  margin-bottom: clamp(55px, 8vw, 105px);
+  padding-block: clamp(45px, 7vw, 86px);
+  background: radial-gradient(ellipse at 13% 4%, #704b7899, transparent 59%), var(--site-plum);
+  color: var(--site-white);
+}
+
+.cc-home-services__intro {
+  max-width: 42ch;
+  margin-top: 14px;
+  color: var(--site-lilac);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.cc-home-services__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.6vw, 20px);
+  margin-top: clamp(25px, 4vw, 42px);
+}
+
+.cc-home-service {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(17px, 2.2vw, 27px);
+  border: 1px solid #ede0f047;
+  border-radius: 16px;
+  background: #fff8fc10;
+}
+
+.cc-home-service header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cc-home-service header > svg {
+  flex: none;
+  color: var(--service-accent);
+}
+
+.cc-home-service h3 {
+  font: 600 clamp(27px, 2.6vw, 35px)/1 var(--site-display);
+  letter-spacing: -.025em;
+}
+
+.cc-home-service p {
+  margin-top: 12px;
+  color: var(--site-lilac);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.cc-home-service ul {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0 13px;
+}
+
+.cc-home-service li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cc-home-service li::before {
+  flex: 0 0 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--service-accent);
+  content: '';
+}
+
+.cc-home-service a {
+  display: inline-flex;
+  min-height: 44px;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  color: var(--service-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cc-home-service a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.celestial-site .cc-home-service a:focus-visible { outline-color: var(--service-accent); }
+
 .cc-home-about {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
@@ -344,13 +436,15 @@
 .cc-home-contact__links a:hover { color: #f7debc; }
 
 @media (max-width: 940px) {
-  .cc-home-tools__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cc-home-tools__grid,
+  .cc-home-services__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cc-home-tool { min-height: 225px; }
 }
 
 @media (max-width: 660px) {
   .cc-home-about,
-  .cc-home-contact__panel { grid-template-columns: minmax(0, 1fr); }
+  .cc-home-contact__panel,
+  .cc-home-services__grid { grid-template-columns: minmax(0, 1fr); }
   .cc-home-about__picture { aspect-ratio: 5 / 3.8; }
   .cc-home-contact__links a { min-height: 48px; }
 }

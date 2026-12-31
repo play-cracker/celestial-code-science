@@ -11,6 +11,7 @@ export default function Footer() {
           <nav aria-label="Footer navigation" className="celestial-footer-links">
             <Link to="/astrology">Astrology Hub</Link>
             <Link to={astrologyToolPath('life-reading')}>Life Reading</Link>
+            <Link to="/#services">Services</Link>
             <Link to="/#about">About</Link>
             <Link to="/#contact">Contact</Link>
             <a href="/third-party-notices.txt">Software credits</a>

@@ -44,7 +44,7 @@ export default function Index() {
               <p className="celestial-home-lede">Read your daily horoscope, explore your birth chart, or try Tarot, numerology and Kundli matching in one place.</p>
               <div className="celestial-home-actions">
                 <Link className="celestial-button" to="/astrology">Open the Astrology Hub <ArrowUpRight size={18} aria-hidden="true" /></Link>
-                <Link className="celestial-text-link" to="/#services">Explore all tools <ArrowDown size={16} aria-hidden="true" /></Link>
+                <Link className="celestial-text-link" to="/#tools">Explore all tools <ArrowDown size={16} aria-hidden="true" /></Link>
               </div>
             </div>
             <HomeSky />

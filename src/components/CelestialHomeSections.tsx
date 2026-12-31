@@ -2,6 +2,7 @@ import { ArrowUpRight, Mail, MessageCircle, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { astrologyToolPath } from '@/lib/astrologyTools';
 import { contactEmail, contactPhone, contactPhoneLink, privateLifeReadingLink, privateSessionLink, whatsappLink } from '@/lib/consultation';
+import ServicesSection from './ServicesSection';
 import './celestial-home-sections.css';
 
 const tools = [
@@ -58,7 +59,7 @@ const personalServices = [
 export default function CelestialHomeSections() {
   return (
     <>
-      <section className="cc-home-tools celestial-shell" id="services" aria-labelledby="cc-tools-title">
+      <section className="cc-home-tools celestial-shell" id="tools" aria-labelledby="cc-tools-title">
         <h2 className="cc-home-display" id="cc-tools-title">Find your reading</h2>
         <div className="cc-home-tools__grid">
           {tools.map(({ id, to, title, description, symbol }) => (
@@ -79,6 +80,8 @@ export default function CelestialHomeSections() {
           ))}
         </div>
       </section>
+
+      <ServicesSection />
 
       <section className="cc-home-about celestial-shell" id="about" aria-labelledby="cc-about-title">
         <div className="cc-home-about__picture">
